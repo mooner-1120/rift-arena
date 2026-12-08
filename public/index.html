@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>균열의 전장 — 5v5 MOBA</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- ============ JOIN ============ -->
+<div id="join" class="screen">
+  <div class="join-box">
+    <div id="wakeMsg" class="hint">서버에 연결 중... (무료 서버는 깨어나는 데 최대 1분 걸릴 수 있습니다)</div>
+    <h1>균열의 전장</h1>
+    <p class="sub">5 대 5 실시간 전략 전투</p>
+    <input id="nameIn" maxlength="14" placeholder="소환사 이름">
+    <input id="roomIn" maxlength="20" placeholder="방 코드 (기본: main)">
+    <button id="joinBtn" class="btn gold">입장</button>
+    <p class="hint">같은 방 코드로 접속한 친구들과 함께 플레이합니다. 빈 자리는 봇이 채웁니다.</p>
+  </div>
+</div>
+
+<!-- ============ LOBBY ============ -->
+<div id="lobby" class="screen hidden">
+  <div class="lobby-head"><h2>방: <span id="roomCode"></span></h2><div id="lobbyMsg"></div></div>
+  <div class="lobby-main">
+    <div class="team-col blue"><h3>블루 팀</h3><div id="team0"></div><button class="btn" data-team="0">블루 팀으로</button></div>
+    <div class="pick-col">
+      <h3>영웅 선택</h3>
+      <div id="heroGrid"></div>
+      <div id="heroInfo"></div>
+      <h3>포지션</h3>
+      <div id="laneGrid"></div>
+      <h3>소환사 주문 <small>(2개 선택)</small></h3>
+      <div id="spellGrid"></div>
+      <div class="start-row">
+        <label id="fillLbl"><input type="checkbox" id="fillChk" checked> 빈 자리 봇으로 채우기</label>
+        <button id="startBtn" class="btn gold big">게임 시작</button>
+      </div>
+    </div>
+    <div class="team-col red"><h3>레드 팀</h3><div id="team1"></div><button class="btn" data-team="1">레드 팀으로</button></div>
+  </div>
+  <div class="lobby-chat"><div id="lobbyChatLog"></div><input id="lobbyChatIn" placeholder="채팅 (Enter)"></div>
+</div>
+
+<!-- ============ GAME ============ -->
+<div id="game" class="screen hidden">
+  <canvas id="cv"></canvas>
+  <div id="topbar">
+    <div class="tb-score"><span class="blue" id="killsB">0</span> <span class="sep">⚔</span> <span class="red" id="killsR">0</span></div>
+    <div class="tb-info"><span id="kda">0/0/0</span> · <span id="cs">0</span> CS · <span id="clock">00:00</span> · <span id="ping">-</span>ms</div>
+    <div class="tb-obj" id="objInfo"></div>
+  </div>
+  <div id="killfeed"></div>
+  <div id="announce"></div>
+  <div id="chatBox"><div id="chatLog"></div><input id="chatIn" class="hidden" placeholder="팀 채팅 (/all 전체)"></div>
+  <canvas id="minimap" width="240" height="240"></canvas>
+  <div id="hud">
+    <div id="statsPanel"></div>
+    <div id="portrait"><div id="portGlyph"></div><div id="portLvl">1</div><svg id="xpRing" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" class="xpbg"/><circle cx="50" cy="50" r="46" id="xpArc" class="xparc"/></svg></div>
+    <div id="center">
+      <div id="buffRow"></div>
+      <div id="abilRow"></div>
+      <div class="bar hp"><div id="hpFill"></div><div id="shFill"></div><span id="hpTxt"></span></div>
+      <div class="bar mp"><div id="mpFill"></div><span id="mpTxt"></span></div>
+    </div>
+    <div id="invPanel"><div id="items"></div><div id="goldRow"><span id="gold">0</span> <button id="shopBtn" class="btn small">상점 (P)</button></div></div>
+  </div>
+  <div id="channel" class="hidden"><div id="channelLbl"></div><div class="bar"><div id="channelFill"></div></div></div>
+  <div id="deathOverlay" class="hidden"><div>부활까지 <b id="respawnT">0</b>초</div><div class="small">상점은 사망 중에도 이용할 수 있습니다 (P)</div></div>
+  <div id="tooltip" class="hidden"></div>
+  <div id="toast"></div>
+  <div id="buyHint" class="hidden">💰 시작 골드로 아이템을 사세요 — <b>P</b> 키로 상점을 열면 <b>추천</b> 탭에 빌드 순서가 있습니다</div>
+  <div id="objBar" class="hidden"><span class="lbl"></span><div class="fill"></div></div>
+  <div id="towerWarn" class="hidden">⚠ 포탑이 당신을 공격하고 있습니다!</div>
+  <div id="ptsHint" class="hidden"></div>
+  <div id="netLost" class="hidden">서버 연결이 끊겼습니다 — 재연결 중...</div>
+  <div id="shop" class="hidden">
+    <div class="shop-head"><h3>상점</h3><input id="shopSearch" placeholder="검색"><span id="shopGold"></span><button class="btn small" id="shopClose">닫기</button></div>
+    <div class="shop-body"><div id="shopCats"></div><div id="shopList"></div><div id="shopDetail"></div></div>
+  </div>
+  <div id="scoreboard" class="hidden"></div>
+  <div id="endScreen" class="hidden"></div>
+  <div id="help" class="hidden">
+    <h3>조작법 <button class="btn small" style="float:right" onclick="this.closest('#help').classList.add('hidden')">닫기 ✕</button></h3>
+    <table>
+      <tr><td>우클릭</td><td>이동 / 공격</td></tr><tr><td>Q W E R</td><td>스킬 (키를 떼면 커서 위치로 시전)</td></tr>
+      <tr><td>Ctrl + QWER</td><td>스킬 레벨업</td></tr><tr><td>D / F</td><td>소환사 주문</td></tr>
+      <tr><td>A + 좌클릭</td><td>공격 이동</td></tr><tr><td>S</td><td>정지</td></tr><tr><td>B</td><td>귀환</td></tr>
+      <tr><td>4</td><td>와드 설치</td></tr><tr><td>1 ~ 6</td><td>아이템 사용</td></tr><tr><td>P</td><td>상점</td></tr>
+      <tr><td>Tab</td><td>점수판</td></tr><tr><td>Space</td><td>카메라 중앙</td></tr><tr><td>Y</td><td>카메라 고정 전환</td></tr>
+      <tr><td>Enter</td><td>채팅 (/all 전체, /ff 항복 투표)</td></tr><tr><td>M</td><td>소리 켜기/끄기</td></tr><tr><td>F1</td><td>도움말</td></tr>
+    </table>
+  </div>
+</div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/shared/data.js"></script>
+<script src="client.js"></script>
+</body>
+</html>
