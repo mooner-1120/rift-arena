@@ -229,10 +229,10 @@ function think(g, h) {
       D.HEROES[h.heroId].abilities.forEach((ab, slot) => { if ((ab.type === 'blink' || (ab.type === 'dash' && !ab.stopOnHero)) && h.ranks[slot] && h.cds[slot] <= 0) { if (ab.backward) { const e = enemies[0]; g.cast(h, slot, e.x, e.y); } else g.cast(h, slot, h.x + (f.x - h.x) * 0.1, h.y + (f.y - h.y) * 0.1); } });
     }
     if (!enemies.length && g.time - h.lastCombat > 2.5 && !g.heroes.some(e => e.team !== h.team && !e.dead && g.visibleTo(e, h.team) && dist(e, h) < 1800)) { if (h.recallT < 0) g.order(h, { t: 'recall' }); return; }
-    moveTo(g, h, f.x, f.y); return;
+    s.br = 'retreat'; moveTo(g, h, f.x, f.y); return;
   }
   // recall if rich & no enemies
-  if (!enemies.length && g.time - h.lastCombat > 2.5 && h.gold > 1400 + h.level * 30 && !s.buildDone && h.gold < 50000 && !inBase && h.recallT < 0 && dist(h, f) > 3000) { g.order(h, { t: 'recall' }); return; }
+  if (!enemies.length && g.time - h.lastCombat > 2.5 && h.gold > 1050 + h.level * 25 && !s.buildDone && h.gold < 50000 && !inBase && h.recallT < 0 && dist(h, f) > 3000) { g.order(h, { t: 'recall' }); return; }
   if (!enemies.length && hpPct < 0.45 && h.recallT < 0 && dist(h, f) > 2500 && g.time - h.lastCombat > 2.5) { g.order(h, { t: 'recall' }); return; }
 
   if (D.HEROES[h.heroId].role === '서포터' || h.ranks.some((r, i) => r && D.HEROES[h.heroId].abilities[i].target === 'ally')) supportHeal(g, h);
@@ -252,13 +252,14 @@ function think(g, h) {
     const favorable = (!outnum && ours * (myTowerProt ? 1.4 : 1) > danger * 0.9) || (tgt.hp < tgt.maxHp * 0.25 && hpPct > 0.45 && enemies.length <= allies.length + 1);
     const diveOk = !tower || (tgt.hp < tgt.maxHp * 0.2 && hpPct > 0.6) || towerSafe(g, h, tower);
     if (favorable && diveOk && (dist(h, tgt) < 900 || g.time - (s.lastAggro || 0) < 3)) {
-      s.lastAggro = g.time;
+      s.lastAggro = g.time; s.br = 'fight';
       tryCombo(g, h, tgt, s);
       if (!h.order || h.order.t !== 'attack' || h.order.id !== tgt.id) g.order(h, { t: 'attack', id: tgt.id });
       return;
     }
     if (!favorable && dist(h, tgt) < 700) {
       // poke if safe then back off
+      s.br = 'poke';
       tryCombo(g, h, tgt, s);
       const away = Math.atan2(h.y - tgt.y, h.x - tgt.x); moveTo(g, h, h.x + Math.cos(away) * 400 + (f.x - h.x) * 0.05, h.y + Math.sin(away) * 400 + (f.y - h.y) * 0.05); return;
     }
@@ -287,7 +288,7 @@ function think(g, h) {
     if (!t) { const m = [...g.units.values()].filter(u => u.kind === 'minion' && u.team !== h.team && dist(u, myBase) < 2600).sort((a, b) => dist(a, h) - dist(b, h))[0]; if (m) { tryWaveClear(g, h, m); g.order(h, { t: 'attack', id: m.id }); return; } }
     moveTo(g, h, myBase.x + (4000 - myBase.x) * 0.25, myBase.y + (4000 - myBase.y) * 0.25); return;
   }
-  laning(g, h, s, lane);
+  s.br = 'lane'; laning(g, h, s, lane);
 }
 
 function teamPlan(g, team) {
@@ -329,11 +330,21 @@ function laning(g, h, s, lane) {
   if (mins.length && dist(h, hold) < 1200) {
     // last hit
     const dmgEst = h.ad * 100 / (100 + 0) * 0.95;
-    let lh = mins.filter(m => m.hp <= dmgEst + (h.ranged ? 20 : 0)).sort((a, b) => a.hp - b.hp)[0];
-    if (lh) {
-      const tw = enemyTowerNear(g, h, lh.x, lh.y, 50);
-      if (!tw || towerSafe(g, h, tw)) { if (h.target !== lh.id) g.order(h, { t: 'attack', id: lh.id }); return; }
+    const lhOk = (m) => { const tw = enemyTowerNear(g, h, m.x, m.y, h.ranged ? 60 - h.range * 0.85 : 50); return !tw || towerSafe(g, h, tw); };
+    // anticipate incoming minion damage during windup / travel / walking
+    const allyM = [...g.units.values()].filter(u => (u.kind === 'minion' || u.kind === 'tower') && u.team === h.team && !u.dead && u.target && dist(u, h) < 1600);
+    const lead = (m) => { const d = Math.max(0, dist(h, m) - h.range); const tt = 0.3 + d / (g.moveSpeed(h) || 330) + (h.ranged ? dist(h, m) / 1500 : 0); let dps = 0; for (const a of allyM) if (a.target === m.id) dps += a.ad * a.as; return dmgEst + dps * tt * 0.8 + 8; };
+    let lh = mins.filter(m => m.hp <= lead(m) && lhOk(m)).sort((a, b) => a.hp - b.hp)[0];
+    if (lh) { if (h.target !== lh.id) g.order(h, { t: 'attack', id: lh.id }); return; }
+    // trade with the enemy laner when healthy and the target is not under its tower
+    const foe = g.heroes.filter(e => e.team !== h.team && !e.dead && g.visibleTo(e, h.team) && dist(e, h) < h.range + 220 && !enemyTowerNear(g, h, e.x, e.y, 0)).sort((a, b) => a.hp - b.hp)[0];
+    if (foe && h.hp > h.maxHp * 0.6 && (foe.hp < foe.maxHp * 0.85 || h.hp / h.maxHp > foe.hp / foe.maxHp + 0.15 || ((g.time * 10 | 0) % 70) < 12)) {
+      if ((g.time * 10 | 0) % 25 === 0 && (!D.HEROES[h.heroId].base.mp || h.mp > h.maxMp * 0.45)) tryCombo(g, h, foe, s);
+      if (dist(h, foe) < h.range + 60 && h.lane !== 'jungle') { if (h.target !== foe.id) g.order(h, { t: 'attack', id: foe.id }); return; }
     }
+    // get in position for an upcoming last hit
+    const soon = mins.filter(m => m.hp < dmgEst * 2.6 && lhOk(m)).sort((a, b) => a.hp - b.hp)[0];
+    if (soon && dist(h, soon) > h.range * 0.9) { const a = Math.atan2(h.y - soon.y, h.x - soon.x); moveTo(g, h, soon.x + Math.cos(a) * h.range * 0.8, soon.y + Math.sin(a) * h.range * 0.8); return; }
     const pushOk = h.lane === 'support' ? false : (!enemyHeroNear || g.time > 14 * 60);
     if (pushOk) {
       const tgt = mins.filter(m => { const tw = enemyTowerNear(g, h, m.x, m.y, 50); return !tw || towerSafe(g, h, tw); }).sort((a, b) => a.hp - b.hp)[0];
