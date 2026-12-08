@@ -240,7 +240,7 @@
   const TUT_STEPS = [
     { t: '아이템 사기', b: '먼저 장비부터! 아이템은 <b>우물(시작 지점)</b>에서만 살 수 있습니다. <kbd>P</kbd>로 상점을 열고 <b>추천</b> 탭의 <b>다음 추천</b> 아이템을 <b>우클릭</b>(또는 선택 후 구매)하세요.', ok: () => me && me.items.some(Boolean) },
     { t: '이동하기', b: '<b>마우스 오른쪽 클릭</b>으로 이동합니다. 화면에 표시된 <b>노란 원</b>으로 이동해 보세요.<br>카메라는 <kbd>Space</kbd>로 내 영웅에게 맞추고, <kbd>Y</kbd>로 고정/자유 시점을 바꿉니다.', marker: () => ({ x: 1150, y: 6850, r: 220 }), ok: () => me && Math.hypot(me.x - 1150, me.y - 6850) < 260 },
-    { t: '스킬 배우기', b: '레벨이 오르면 스킬 포인트가 생깁니다. <kbd>Ctrl</kbd>+<kbd>Q</kbd> 또는 스킬 아이콘 위 <b>+</b> 버튼으로 <b>Q 스킬</b>을 배우세요.', ok: () => me && me.ranks[0] > 0 },
+    { t: '스킬 배우기', b: '레벨이 오르면 스킬 포인트가 생깁니다. <kbd>Shift</kbd>+<kbd>Q</kbd> 또는 스킬 아이콘 위 <b>+</b> 버튼으로 <b>Q 스킬</b>을 배우세요.', ok: () => me && me.ranks[0] > 0 },
     { t: '라인으로 가기', b: '미드 라인의 <b>아군 포탑 앞</b>(노란 원)으로 이동하세요. <b>미니맵을 우클릭</b>해도 그곳으로 이동합니다.', marker: () => ({ x: 3250, y: 4750, r: 260 }), ok: () => me && Math.hypot(me.x - 3250, me.y - 4750) < 400 },
     { t: '미니언 막타', b: '미니언은 <b>마지막 일격</b>을 넣어야 골드를 줍니다. 체력이 낮아 <b>흰 테두리</b>가 생긴 적 미니언을 우클릭해서 처치하세요.', n: 4, prog: () => (me.cs || 0) - tut.cs0, ok: () => me && (me.cs || 0) - tut.cs0 >= 4 },
     { t: '스킬 사용', b: '<kbd>Q</kbd>를 누르면 범위 표시가 나오고, <b>키를 떼는 순간 커서 방향</b>으로 시전됩니다. 적 미니언이나 적 영웅을 향해 Q를 써보세요.', ok: () => me && me.cds[0] > 0 },
@@ -266,6 +266,7 @@
   }
   setInterval(tutTick, 250);
   $('tutSkip').onclick = () => { tut = null; $('tut').classList.add('hidden'); location.href = location.pathname; };
+  addEventListener('beforeunload', (e) => { if (inGame && !endShown) { e.preventDefault(); e.returnValue = ''; } });
   function send(o) { if (tut) { if (o.t === 'ward') tut.f.ward = true; if (o.t === 'recall') tut.f.recall = true; } sock.emit('o', o); }
   function pickUnit(x, y, opts = {}) {
     let best = null, bd = 1e9;
@@ -308,7 +309,7 @@
     if (e.key === ' ') { e.preventDefault(); centerCam = true; return; }
     if (e.key === 'Escape') { $('shop').classList.add('hidden'); for (const kk in held) delete held[kk]; attackMove = false; cv.classList.remove('atk'); return; }
     if (!me) return;
-    if ((e.ctrlKey || e.metaKey) && 'QWER'.includes(k) && k.length === 1) { e.preventDefault(); if (me.pts <= 0) toast('사용할 스킬 포인트가 없습니다'); else send({ t: 'level', slot: 'QWER'.indexOf(k) }); return; }
+    if (e.shiftKey && !e.ctrlKey && !e.metaKey && 'QWER'.includes(k) && k.length === 1) { e.preventDefault(); if (me.pts <= 0) toast('사용할 스킬 포인트가 없습니다'); else send({ t: 'level', slot: 'QWER'.indexOf(k) }); return; }
     if (e.repeat) return;
     if ('QWERDF'.includes(k) && k.length === 1) { held[k] = true; return; }
     if (k === 'A') { attackMove = true; cv.classList.add('atk'); return; }
@@ -749,7 +750,7 @@
     if (ab.heal) s += `회복: ${fmt(ab.heal)}<br>`; if (ab.shield) s += `보호막: ${fmt(ab.shield)}<br>`;
     if (ab.stun) s += `기절 ${ab.stun}초<br>`; if (ab.taunt) s += `도발 ${ab.taunt[R]}초<br>`; if (ab.knockback) s += `밀쳐내기 ${ab.knockback}<br>`; if (ab.mark) s += `받는 피해 +${Math.round(ab.mark[R] * 100)}%<br>`; if (ab.root) s += `속박 ${ab.root[R]}초<br>`; if (ab.knockup) s += `에어본 ${ab.knockup}초<br>`; if (ab.slow) s += `둔화 ${ab.slow[0] * 100}% (${ab.slow[1]}초)<br>`;
     s += `<span class="dim">재사용 대기시간: ${fmt(ab.cd)}초 · 마나: ${fmt(ab.mana)}${ab.range ? ' · 사거리 ' + ab.range : ''}</span>`;
-    if (me && me.pts > 0) s += `<br><span class="dim">Ctrl+${ab.key} 로 레벨업</span>`;
+    if (me && me.pts > 0) s += `<br><span class="dim">Shift+${ab.key} 로 레벨업</span>`;
     return s;
   }
   let tipFn = null, tipEl = null;
@@ -800,7 +801,7 @@
     $('buyHint').classList.toggle('hidden', !!tut || !firstBuy || !$('shop').classList.contains('hidden'));
     if (me.pts !== lastPts) { lastPts = me.pts; ptsShownAt = performance.now(); }
     $('ptsHint').classList.toggle('hidden', !$('buyHint').classList.contains('hidden') || !(me.pts > 0) || me.lvl > 3 || performance.now() - ptsShownAt > 6000);
-    $('ptsHint').textContent = `스킬 포인트 ${me.pts}개 — Ctrl+Q/W/E/R 또는 + 버튼으로 스킬을 배우세요`;
+    $('ptsHint').textContent = `스킬 포인트 ${me.pts}개 — Shift+Q/W/E/R 또는 + 버튼으로 스킬을 배우세요`;
     $('deathOverlay').classList.toggle('hidden', !me.dead || endShown); $('game').classList.toggle('dead', !!me.dead && !endShown); $('respawnT').textContent = me.respawn;
     if (!$('shop').classList.contains('hidden')) { $('shopGold').textContent = '💰 ' + me.gold; if (Date.now() - lastShopRender > 300) { const k = shopKey(); if (k !== lastShopKey) renderShopList(); } }
   }
