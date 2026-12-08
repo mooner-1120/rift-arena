@@ -134,6 +134,7 @@ class Game {
     if (src && src.kind === 'minion' && this.isStructure(tgt)) a *= 1 + Math.max(0, this.time / 60 - 15) * 0.07;
     if (src && src.kind === 'hero' && this.isStructure(tgt) && this.time > 20 * 60) a *= 1 + Math.min(0.6, (this.time / 60 - 20) * 0.04);
     if (tgt.kind === 'minion' && tgt.titan) a *= 0.7;
+    if (src && src.kind === 'minion' && tgt.kind === 'minion') a *= 0.8;
     if (src && src.passive) a *= 0.35;
     if (this.tutorial && tgt.kind === 'hero' && !tgt.bot && src && (src.kind === 'tower' || src.kind === 'minion')) a *= 0.4;
     if (this.isStructure(tgt) && this.time > 1680) a *= 1 + (this.time - 1680) / 170;
@@ -893,7 +894,19 @@ class Game {
       if (d <= left) { u.x = p.x; u.y = p.y; left -= d; u.path.shift(); }
       else { u.x += dx / d * left; u.y += dy / d * left; u.face = Math.atan2(dy, dx); left = 0; }
     }
-    this.nav.resolve(u);
+    const ox = u._px, oy = u._py; this.nav.resolve(u);
+    // stuck detection: barely moved while having a path -> re-path from a free spot
+    const moved = ox === undefined ? ms : Math.hypot(u.x - ox, u.y - oy);
+    u._px = u.x; u._py = u.y;
+    if (u.path.length && moved < ms * 0.25) {
+      u.stuckT = (u.stuckT || 0) + dt;
+      if (u.stuckT > 0.5) {
+        const goal = u.path[u.path.length - 1]; const f = this.nav.nearestFree(u.x, u.y);
+        if (Math.hypot(f.x - u.x, f.y - u.y) > 1) { u.x = f.x; u.y = f.y; }
+        u.path = this.nav.path(u.x, u.y, goal.x, goal.y); u.stuckT = u.stuckT > 2 ? 0 : u.stuckT;
+        if (u.stuckT === 0) u.path = [];
+      }
+    } else u.stuckT = 0;
     u.windT = -1;
     return u.path.length > 0;
   }

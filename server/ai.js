@@ -267,7 +267,7 @@ function think(g, h) {
   }
 
   // ---- role behaviour
-  if (h.lane === 'jungle') { jungle(g, h, s); return; }
+  if (h.lane === 'jungle') { s.br = 'jungle'; jungle(g, h, s); return; }
   // late game: group mid after 18 min
   let lane = h.lane === 'support' ? 'bot' : h.lane;
   const plan = teamPlan(g, h.team);
@@ -331,12 +331,17 @@ function laning(g, h, s, lane) {
   if (mins.length && dist(h, hold) < 1200) {
     // last hit
     const dmgEst = h.ad * 100 / (100 + 0) * 0.95;
-    const lhOk = (m) => { const tw = enemyTowerNear(g, h, m.x, m.y, h.ranged ? 60 - h.range * 0.85 : 50); return !tw || towerSafe(g, h, tw); };
+    const lhOk = (m) => { const tw = enemyTowerNear(g, h, m.x, m.y, h.ranged ? 60 - h.range * 0.85 : 50); if (!tw || towerSafe(g, h, tw)) return true; const tt = g.units.get(tw.target); return tt && tt.kind === 'minion' && h.hp > h.maxHp * 0.55 && !g.heroes.some(e => e.team !== h.team && !e.dead && dist(e, h) < 700); };
     // anticipate incoming minion damage during windup / travel / walking
     const allyM = [...g.units.values()].filter(u => (u.kind === 'minion' || u.kind === 'tower') && u.team === h.team && !u.dead && u.target && dist(u, h) < 1600);
-    const lead = (m) => { const d = Math.max(0, dist(h, m) - h.range); const tt = 0.3 + d / (g.moveSpeed(h) || 330) + (h.ranged ? dist(h, m) / 1500 : 0); let dps = 0; for (const a of allyM) if (a.target === m.id) dps += a.ad * a.as; return dmgEst + dps * tt * 0.8 + 8; };
+    const wind = Math.min(0.35, 0.3 / h.as);
+    const ttOf = (m) => { const d = Math.max(0, dist(h, m) - h.range - m.r); return Math.max(h.atkT || 0, d / (g.moveSpeed(h) || 330)) + wind + 0.12 + (h.ranged ? Math.max(0, dist(h, m) - 60) / (D.HEROES[h.heroId].projSpeed || 1500) : 0); };
+    const dpsOn = (m) => { let dps = 0; for (const a of allyM) if (a.target === m.id) dps += a.ad * a.as; return dps; };
+    const lead = (m) => dmgEst + dpsOn(m) * ttOf(m) * 0.9;
+    const stillAlive = (m) => m.hp - dpsOn(m) * ttOf(m) * 1.1 > 0;
     const carryNear = h.lane === 'support' && g.heroes.some(a => a !== h && a.team === h.team && !a.dead && a.lane !== 'support' && dist(a, h) < 1000);
-    let lh = carryNear ? null : mins.filter(m => m.hp <= lead(m) && lhOk(m)).sort((a, b) => a.hp - b.hp)[0];
+    let lh = carryNear ? null : mins.filter(m => m.hp <= lead(m) && stillAlive(m) && lhOk(m)).sort((a, b) => a.hp - b.hp)[0];
+    if (g.dbgLH) { const st = g.dbgLH[h.id] = g.dbgLH[h.id] || { tick: 0, low: 0, blocked: 0, lh: 0 }; st.tick++; if (mins.some(m => m.hp < dmgEst * 1.2)) st.low++; if (mins.some(m => m.hp < dmgEst * 1.2 && !lhOk(m))) st.blocked++; if (lh) st.lh++; }
     if (lh) { if (h.target !== lh.id) g.order(h, { t: 'attack', id: lh.id }); return; }
     // trade with the enemy laner when healthy and the target is not under its tower
     const foe = g.heroes.filter(e => e.team !== h.team && !e.dead && g.visibleTo(e, h.team) && dist(e, h) < h.range + 220 && !enemyTowerNear(g, h, e.x, e.y, 0)).sort((a, b) => a.hp - b.hp)[0];

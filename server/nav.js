@@ -16,7 +16,7 @@ class Nav {
     this.blocked = new Uint8Array(GW * GH);
     for (let gy = 0; gy < GH; gy++) for (let gx = 0; gx < GW; gx++) {
       const x = gx * CELL + CELL / 2, y = gy * CELL + CELL / 2;
-      let b = x < 150 || y < 150 || x > D.MAP_W - 150 || y > D.MAP_H - 150 || this.isWall(x, y);
+      let b = x < 150 || y < 150 || x > D.MAP_W - 150 || y > D.MAP_H - 150 || this.isWall(x, y) || this.isWall(x - 45, y - 45) || this.isWall(x + 45, y - 45) || this.isWall(x - 45, y + 45) || this.isWall(x + 45, y + 45);
       if (!b) for (const r of rocks) { if (Math.hypot(x - r.x, y - r.y) < r.r + 35) { b = true; break; } }
       this.blocked[gy * GW + gx] = b ? 1 : 0;
     }
@@ -33,6 +33,7 @@ class Nav {
   isBlockedPt(x, y, rad = 0) {
     if (x < 120 || y < 120 || x > D.MAP_W - 120 || y > D.MAP_H - 120) return true;
     if (this.isWall(x, y)) return true;
+    if (rad > 0) { const q = rad * 0.75; if (this.isWall(x + rad, y) || this.isWall(x - rad, y) || this.isWall(x, y + rad) || this.isWall(x, y - rad) || this.isWall(x + q, y + q) || this.isWall(x - q, y - q) || this.isWall(x + q, y - q) || this.isWall(x - q, y + q)) return true; }
     for (const r of this.rocksNear(x, y)) if (Math.hypot(x - r.x, y - r.y) < r.r + rad) return true;
     return false;
   }
