@@ -134,10 +134,9 @@ class Game {
     if (src && src.kind === 'minion' && this.isStructure(tgt)) a *= 1 + Math.max(0, this.time / 60 - 15) * 0.07;
     if (src && src.kind === 'hero' && this.isStructure(tgt) && this.time > 20 * 60) a *= 1 + Math.min(0.6, (this.time / 60 - 20) * 0.04);
     if (tgt.kind === 'minion' && tgt.titan) a *= 0.7;
-    if (src && src.kind === 'minion' && tgt.kind === 'minion') a *= 0.8;
     if (src && src.passive) a *= 0.35;
     if (this.tutorial && tgt.kind === 'hero' && !tgt.bot && src && (src.kind === 'tower' || src.kind === 'minion')) a *= 0.4;
-    if (this.isStructure(tgt) && this.time > 1680) a *= 1 + (this.time - 1680) / 170;
+    if (this.isStructure(tgt) && this.time > 1500) a *= 1 + (this.time - 1500) / 150;
     if (type === 'phys') { let ar = tgt.armor; if (src && src.apen) ar = Math.max(0, ar - src.apen); a *= ar >= 0 ? 100 / (100 + ar) : 2 - 100 / (100 - ar); }
     else if (type === 'magic') { let mr = tgt.mr; if (src && src.mpen) mr = Math.max(0, mr - src.mpen); a *= mr >= 0 ? 100 / (100 + mr) : 2 - 100 / (100 - mr); }
     // damage reduction buffs
@@ -903,8 +902,8 @@ class Game {
       if (u.stuckT > 0.5) {
         const goal = u.path[u.path.length - 1]; const f = this.nav.nearestFree(u.x, u.y);
         if (Math.hypot(f.x - u.x, f.y - u.y) > 1) { u.x = f.x; u.y = f.y; }
-        u.path = this.nav.path(u.x, u.y, goal.x, goal.y); u.stuckT = u.stuckT > 2 ? 0 : u.stuckT;
-        if (u.stuckT === 0) u.path = [];
+        u.path = this.nav.path(u.x, u.y, goal.x, goal.y);
+        if (u.stuckT > 3) { u.path = []; u.order = null; u.stuckT = 0; }
       }
     } else u.stuckT = 0;
     u.windT = -1;
