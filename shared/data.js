@@ -314,6 +314,94 @@
         { key: 'R', name: '천둥 낙하', type: 'targeted', target: 'enemy', heroOnly: true, range: 750, dashTo: true, land: 320, cd: [100, 85, 70], mana: [0, 0, 0], dmg: [160, 260, 360], bad: 1.0, knockup: 1.0, desc: '적 영웅에게 뛰어올라 내리찍어 주변 적을 띄워 올립니다.' },
       ],
     },
+    hael: {
+      name: '하엘', title: '서리 창기사', role: '전사', color: '#8fd3ff', glyph: '❄',
+      ranged: false, range: 190, base: { hp: 650, mp: 320, ad: 66, armor: 35, mr: 32, as: 0.64, ms: 340, hpg: 104, mpg: 42, adg: 3.7, armorg: 4.4, mrg: 2, asg: 0.025 },
+      passive: { name: '서리 갑주', desc: '전투에서 벗어난 지 6초가 지나면 최대 체력 6%의 보호막을 얻습니다.', type: 'oocShield', pct: 0.06 },
+      abilities: [
+        { key: 'Q', name: '서리 투창', type: 'skillshot', range: 850, speed: 1800, width: 70, cd: [8, 7.5, 7, 6.5, 6], mana: [45, 50, 55, 60, 65], dmg: [70, 110, 150, 190, 230], bad: 0.9, slow: [0.4, 1.5], desc: '얼음 창을 던져 처음 맞은 적에게 피해를 주고 둔화시킵니다.' },
+        { key: 'W', name: '빙결 갑옷', type: 'buff_self', cd: [15, 14, 13, 12, 11], mana: [60, 60, 60, 60, 60], dur: 4, shield: [70, 100, 130, 160, 190], shieldHp: 0.06, mr: [15, 20, 25, 30, 35], desc: '얼음 갑옷을 둘러 보호막과 마법 저항력을 얻습니다.' },
+        { key: 'E', name: '빙판 돌격', type: 'dash', range: 550, speed: 1500, passHit: true, cd: [13, 12, 11, 10, 9], mana: [50, 50, 50, 50, 50], dmg: [60, 95, 130, 165, 200], bad: 0.6, desc: '얼음 위를 미끄러지듯 돌진하며 경로의 모든 적에게 피해를 줍니다.' },
+        { key: 'R', name: '영구 동토', type: 'aoe_ground', range: 700, radius: 400, delay: 0.6, cd: [110, 95, 80], mana: [100, 100, 100], dmg: [150, 250, 350], bad: 0.8, root: [1.25, 1.5, 1.75], desc: '지정한 지역을 얼려 범위 안 모든 적을 속박합니다.' },
+      ],
+    },
+    pell: {
+      name: '펠', title: '역병 연금술사', role: '메이지', color: '#8bc34a', glyph: '⚗',
+      ranged: true, range: 525, projSpeed: 1500, base: { hp: 545, mp: 430, ad: 51, armor: 22, mr: 30, as: 0.63, ms: 335, hpg: 90, mpg: 54, adg: 2.9, armorg: 4, mrg: 1.3, asg: 0.015 },
+      passive: { name: '부식', desc: '스킬이 적을 3초간 부식시켜 최대 체력의 2.5% 마법 피해를 입힙니다.', type: 'spellBurn', pct: 0.025 },
+      abilities: [
+        { key: 'Q', name: '독 플라스크', type: 'skillshot', range: 900, speed: 1400, width: 70, explode: 220, cd: [7, 6.5, 6, 5.5, 5], mana: [50, 55, 60, 65, 70], dmg: [70, 110, 150, 190, 230], ap: 0.7, magic: true, slow: [0.3, 1.5], desc: '깨지면 터지는 독 플라스크를 던져 주변 적을 둔화시킵니다.' },
+        { key: 'W', name: '독안개', type: 'zone', range: 850, radius: 280, dur: 3.5, cd: [11, 10.5, 10, 9.5, 9], mana: [70, 75, 80, 85, 90], dps: [30, 50, 70, 90, 110], ap: 0.3, magic: true, slow: [0.2, 0.5], enemy: true, desc: '지정 위치에 독안개를 피워 지속 피해를 줍니다.' },
+        { key: 'E', name: '연막탄', type: 'buff_self', cd: [18, 17, 16, 15, 14], mana: [60, 60, 60, 60, 60], dur: 2, stealth: true, ms: [0.25, 0.3, 0.35, 0.4, 0.45], desc: '연막을 터뜨려 잠시 은신하고 이동 속도가 증가합니다.' },
+        { key: 'R', name: '역병 구름', type: 'zone', range: 1000, radius: 560, dur: 5, cd: [110, 95, 80], mana: [100, 100, 100], dps: [70, 110, 150], ap: 0.3, magic: true, slow: [0.3, 0.5], enemy: true, desc: '거대한 역병 구름을 퍼뜨려 5초 동안 넓은 지역에 지속 피해를 줍니다.' },
+      ],
+    },
+    hana: {
+      name: '하나', title: '바람의 궁수', role: '원거리 딜러', color: '#7ee0b0', glyph: '🍃',
+      ranged: true, range: 600, projSpeed: 2100, base: { hp: 560, mp: 310, ad: 59, armor: 26, mr: 30, as: 0.67, ms: 335, hpg: 92, mpg: 40, adg: 3.0, armorg: 4.2, mrg: 1.3, asg: 0.03 },
+      passive: { name: '바람의 흐름', desc: '네 번째 기본 공격마다 추가 물리 피해(15 + 레벨×9)를 줍니다.', type: 'nthHit', n: 4, base: 15, perLvl: 9 },
+      abilities: [
+        { key: 'Q', name: '바람 부채', type: 'cone', range: 600, angle: 0.9, cd: [7, 6.5, 6, 5.5, 5], mana: [45, 50, 55, 60, 65], dmg: [40, 70, 100, 130, 160], ad: 0.9, desc: '전방 부채꼴로 바람 화살을 흩뿌려 물리 피해를 줍니다.' },
+        { key: 'W', name: '순풍', type: 'buff_self', cd: [16, 15, 14, 13, 12], mana: [40, 40, 40, 40, 40], dur: 4, as: [0.25, 0.32, 0.4, 0.47, 0.55], ms: [0.15, 0.18, 0.21, 0.24, 0.27], desc: '바람을 타고 공격 속도와 이동 속도가 증가합니다.' },
+        { key: 'E', name: '바람 걸음', type: 'blink', range: 380, cd: [14, 13, 12, 11, 10], mana: [40, 40, 40, 40, 40], desc: '바람이 되어 짧은 거리를 순간이동합니다.' },
+        { key: 'R', name: '대돌풍', type: 'skillshot', range: 1300, speed: 1500, width: 160, pierce: true, knockback: 350, cd: [100, 85, 70], mana: [100, 100, 100], dmg: [180, 280, 380], ad: 0.8, desc: '거대한 돌풍 화살을 쏘아 경로의 모든 적을 밀쳐냅니다.' },
+      ],
+    },
+    borun: {
+      name: '보룬', title: '철벽 거인', role: '탱커', color: '#7f8c8d', glyph: '🗿',
+      ranged: false, range: 160, base: { hp: 700, mp: 310, ad: 61, armor: 40, mr: 33, as: 0.6, ms: 330, hpg: 112, mpg: 44, adg: 3.3, armorg: 4.7, mrg: 2.1, asg: 0.02 },
+      passive: { name: '강철 피부', desc: '받는 모든 피해가 6% 감소합니다.', type: 'dmgReduce', pct: 0.06 },
+      abilities: [
+        { key: 'Q', name: '지진파', type: 'cone', range: 500, angle: 1.2, cd: [9, 8.5, 8, 7.5, 7], mana: [50, 55, 60, 65, 70], dmg: [70, 110, 150, 190, 230], ap: 0.5, magic: true, slow: [0.45, 1.5], desc: '땅을 쳐 전방 부채꼴의 적에게 피해를 주고 둔화시킵니다.' },
+        { key: 'W', name: '철벽', type: 'buff_self', cd: [16, 15, 14, 13, 12], mana: [60, 60, 60, 60, 60], dur: 3, shield: [80, 115, 150, 185, 220], shieldHp: 0.07, armor: [20, 25, 30, 35, 40], desc: '몸을 굳혀 큰 보호막과 방어력을 얻습니다.' },
+        { key: 'E', name: '붙잡아 던지기', type: 'fling', target: 'enemy', range: 260, cd: [15, 14, 13, 12, 11], mana: [60, 60, 60, 60, 60], dmg: [60, 90, 120, 150, 180], ap: 0.5, magic: true, stun: 1.0, desc: '가까운 적을 붙잡아 등 뒤로 던지고 기절시킵니다.' },
+        { key: 'R', name: '거인의 일격', type: 'aoe_self', radius: 500, cd: [120, 100, 80], mana: [100, 100, 100], dmg: [150, 250, 350], ap: 0.6, magic: true, knockup: 1.25, desc: '거대한 발로 땅을 굴러 주변 모든 적을 띄워 올립니다.' },
+      ],
+    },
+    sira: {
+      name: '시라', title: '달그림자', role: '암살자', color: '#9fa8da', glyph: '🌙',
+      ranged: false, range: 140, base: { hp: 580, mp: 290, ad: 67, armor: 27, mr: 32, as: 0.68, ms: 350, hpg: 94, mpg: 38, adg: 3.7, armorg: 4.1, mrg: 1.5, asg: 0.03 },
+      passive: { name: '초승달', desc: '기본 공격이 대상의 잃은 체력 5%만큼 추가 피해를 줍니다.', type: 'execute', pct: 0.05 },
+      abilities: [
+        { key: 'Q', name: '달빛 베기', type: 'dash', range: 450, speed: 1600, passHit: true, cd: [8, 7.5, 7, 6.5, 6], mana: [40, 45, 50, 55, 60], dmg: [70, 105, 140, 175, 210], bad: 0.8, desc: '전방으로 질주하며 경로의 모든 적을 벱니다.' },
+        { key: 'W', name: '초승 원무', type: 'aoe_self', radius: 300, cd: [10, 9.5, 9, 8.5, 8], mana: [50, 50, 50, 50, 50], dmg: [60, 95, 130, 165, 200], bad: 0.7, slow: [0.35, 1], desc: '원을 그리며 칼을 휘둘러 주변 적에게 피해를 주고 둔화시킵니다.' },
+        { key: 'E', name: '그림자 숨기', type: 'buff_self', cd: [20, 18, 16, 14, 12], mana: [60, 60, 60, 60, 60], dur: 2.5, stealth: true, ms: [0.3, 0.35, 0.4, 0.45, 0.5], desc: '그림자에 숨어 은신하고 이동 속도가 증가합니다.' },
+        { key: 'R', name: '만월의 처단', type: 'targeted', target: 'enemy', heroOnly: true, range: 550, blinkTo: true, cd: [100, 80, 60], mana: [100, 100, 100], dmg: [150, 250, 350], bad: 1.0, missingHp: 0.2, desc: '적 영웅에게 순간이동해 잃은 체력에 비례한 큰 피해를 줍니다.' },
+      ],
+    },
+    teo: {
+      name: '테오', title: '종소리 사제', role: '서포터', color: '#ffcc80', glyph: '🔔',
+      ranged: true, range: 525, projSpeed: 1500, base: { hp: 590, mp: 390, ad: 50, armor: 29, mr: 30, as: 0.62, ms: 335, hpg: 98, mpg: 50, adg: 2.7, armorg: 4.4, mrg: 1.5, asg: 0.015 },
+      passive: { name: '평온의 종', desc: '근처 아군 영웅이 초당 (1 + 레벨×0.4) 체력을 회복합니다.', type: 'auraRegen' },
+      abilities: [
+        { key: 'Q', name: '음파', type: 'skillshot', range: 950, speed: 1600, width: 75, cd: [12, 11, 10, 9, 8], mana: [60, 65, 70, 75, 80], dmg: [70, 110, 150, 190, 230], ap: 0.6, magic: true, stun: 1.0, desc: '울려 퍼지는 음파를 날려 처음 맞은 적을 기절시킵니다.' },
+        { key: 'W', name: '축복의 종', type: 'targeted', target: 'ally', range: 750, selfOk: true, cd: [11, 10, 9, 8, 7], mana: [70, 75, 80, 85, 90], heal: [60, 90, 120, 150, 180], ap: 0.45, alsoSelf: 0.4, desc: '아군과 자신의 체력을 회복시킵니다.' },
+        { key: 'E', name: '정적', type: 'aoe_self', radius: 400, cd: [14, 13, 12, 11, 10], mana: [60, 60, 60, 60, 60], dmg: [40, 65, 90, 115, 140], ap: 0.3, magic: true, slow: [0.5, 2], desc: '종을 울려 주변 적을 크게 둔화시킵니다.' },
+        { key: 'R', name: '대성당의 울림', type: 'aoe_ground', range: 800, radius: 450, delay: 0.8, cd: [120, 105, 90], mana: [100, 100, 100], dmg: [150, 225, 300], ap: 0.6, magic: true, stun: 1.25, desc: '거대한 종소리를 울려 지정 지역의 모든 적을 기절시킵니다.' },
+      ],
+    },
+    baku: {
+      name: '바쿠', title: '늪지의 포식자', role: '정글러', color: '#558b2f', glyph: '🐊',
+      ranged: false, range: 165, base: { hp: 640, mp: 290, ad: 65, armor: 34, mr: 32, as: 0.64, ms: 345, hpg: 104, mpg: 38, adg: 3.6, armorg: 4.3, mrg: 1.9, asg: 0.025 },
+      passive: { name: '포식', desc: '몬스터에게 30% 추가 피해를 주고, 몬스터 처치 시 체력 40을 회복합니다.', type: 'monsterBonus' },
+      abilities: [
+        { key: 'Q', name: '물어뜯기', type: 'targeted', target: 'enemy', range: 250, cd: [7, 6.5, 6, 5.5, 5], mana: [35, 40, 45, 50, 55], dmg: [80, 120, 160, 200, 240], bad: 1.0, slow: [0.3, 1], desc: '대상을 물어뜯어 큰 물리 피해를 주고 둔화시킵니다.' },
+        { key: 'W', name: '꼬리 휘두르기', type: 'aoe_self', radius: 380, cd: [10, 9.5, 9, 8.5, 8], mana: [45, 45, 45, 45, 45], dmg: [60, 95, 130, 165, 200], bad: 0.6, desc: '꼬리를 휘둘러 주변 모든 적에게 피해를 줍니다.' },
+        { key: 'E', name: '늪 잠수', type: 'dash', range: 600, speed: 1300, leap: true, land: 240, cd: [14, 13, 12, 11, 10], mana: [50, 50, 50, 50, 50], dmg: [60, 90, 120, 150, 180], bad: 0.6, desc: '늪에 잠수했다가 지정 위치에서 솟구쳐 착지 지점에 피해를 줍니다.' },
+        { key: 'R', name: '사냥감 낚아채기', type: 'targeted', target: 'enemy', heroOnly: true, range: 650, dashTo: true, land: 280, cd: [110, 95, 80], mana: [100, 100, 100], dmg: [150, 250, 350], bad: 0.9, knockup: 1.25, desc: '적 영웅에게 뛰어들어 주변 적을 띄워 올립니다.' },
+      ],
+    },
+    elo: {
+      name: '엘로', title: '시간 직조자', role: '메이지', color: '#ce93d8', glyph: '⏳',
+      ranged: true, range: 550, projSpeed: 1600, base: { hp: 535, mp: 440, ad: 50, armor: 21, mr: 30, as: 0.62, ms: 330, hpg: 87, mpg: 55, adg: 2.8, armorg: 4, mrg: 1.3, asg: 0.015 },
+      passive: { name: '시간 가속', desc: '스킬을 3번 사용할 때마다 다음 스킬이 처음 맞힌 영웅을 0.75초 기절시킵니다.', type: 'nthSpellStun' },
+      abilities: [
+        { key: 'Q', name: '시간 탄환', type: 'skillshot', range: 1000, speed: 1700, width: 65, pierce: true, cd: [6, 5.5, 5, 4.5, 4], mana: [45, 50, 55, 60, 65], dmg: [70, 105, 140, 175, 210], ap: 0.65, magic: true, desc: '시간의 탄환을 쏘아 일직선의 모든 적에게 마법 피해를 줍니다.' },
+        { key: 'W', name: '지연 폭발', type: 'aoe_ground', range: 850, radius: 260, delay: 1.0, cd: [10, 9.5, 9, 8.5, 8], mana: [70, 75, 80, 85, 90], dmg: [100, 150, 200, 250, 300], ap: 0.85, magic: true, stun: 0.75, desc: '1초 뒤 폭발하는 시간 균열을 만들어 적을 기절시킵니다.' },
+        { key: 'E', name: '시간 도약', type: 'blink', range: 450, cd: [16, 15, 14, 13, 12], mana: [60, 60, 60, 60, 60], desc: '시간을 건너뛰어 짧은 거리를 순간이동합니다.' },
+        { key: 'R', name: '시간 정지장', type: 'zone', range: 900, radius: 480, dur: 3, cd: [110, 95, 80], mana: [100, 100, 100], dps: [80, 120, 160], ap: 0.3, magic: true, slow: [0.6, 0.7], enemy: true, desc: '시간이 거의 멈춘 영역을 만들어 적을 크게 둔화시키고 지속 피해를 줍니다.' },
+      ],
+    },
   };
   D.HERO_IDS = Object.keys(D.HEROES);
 

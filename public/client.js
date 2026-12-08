@@ -5,7 +5,7 @@
   const TEAMC = ['#3d8bff', '#ff4b4b', '#e0a040'];
   const sock = io({ transports: ['websocket', 'polling'] });
   const AB_ICON = { chain: '⚡', swap: '🔁', fling: '🤾', volley: '🌸', skillshot: '➶', aoe_self: '◎', aoe_ground: '✸', cone: '◭', dash: '➤', blink: '⇝', targeted: '✦', buff_self: '▲', zone: '◌', trap: '⊗', barrage: '☄', global_heal: '✚' };
-  const ABICON_OVR = { brakka: ['🪨', '🛡', '🐂', '🌋'], vesh: ['🗡', '🌫', '👤', '💀'], lyra: ['➶', '💨', '🌀', '⭐'], orin: ['🔥', '🌋', '❄', '☄'], sela: ['⛓', '💧', '🛡', '🌊'], korr: ['🪓', '📣', '🦘', '😡'], nyx: ['🔮', '🌑', '✴', '🕳'], thorne: ['🌿', '🌵', '🍃', '🐺'], rook: ['💣', '⊗', '💥', '☄'], mira: ['✨', '💫', '🌟', '🌅'], seren: ['⚡', '🌀', '🔁', '⛈'], grim: ['🛡', '😤', '🏃', '💢'], yana: ['🪃', '🎯', '💨', '🌸'], tork: ['🌪', '🤾', '💥', '🔨'] };
+  const ABICON_OVR = { hael: ['🔱', '🧊', '⛸', '❄'], pell: ['🧪', '☁', '💨', '☣'], hana: ['🍃', '🌬', '💫', '🌪'], borun: ['🌋', '🧱', '🤼', '🦶'], sira: ['🌘', '🌀', '🌑', '🌕'], teo: ['🎵', '🔔', '🤫', '⛪'], baku: ['🦷', '🦎', '🌊', '🐊'], elo: ['⌛', '💥', '⏩', '⏸'], brakka: ['🪨', '🛡', '🐂', '🌋'], vesh: ['🗡', '🌫', '👤', '💀'], lyra: ['➶', '💨', '🌀', '⭐'], orin: ['🔥', '🌋', '❄', '☄'], sela: ['⛓', '💧', '🛡', '🌊'], korr: ['🪓', '📣', '🦘', '😡'], nyx: ['🔮', '🌑', '✴', '🕳'], thorne: ['🌿', '🌵', '🍃', '🐺'], rook: ['💣', '⊗', '💥', '☄'], mira: ['✨', '💫', '🌟', '🌅'], seren: ['⚡', '🌀', '🔁', '⛈'], grim: ['🛡', '😤', '🏃', '💢'], yana: ['🪃', '🎯', '💨', '🌸'], tork: ['🌪', '🤾', '💥', '🔨'] };
   const SPELL_ICON = { blink: '⚡', heal: '💚', burn: '🔥', haste: '👟', barrier: '🛡', smite: '🔱', teleport: '🌀', cleanse: '💠' };
   const LANE_NAMES = { top: '탑', jungle: '정글', mid: '미드', bot: '바텀', support: '서포터' };
 

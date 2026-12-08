@@ -41,7 +41,7 @@ function startGame(room) {
       let n = mine.length; let bi = team * 5;
       while (n < 5) {
         const lane = ROLES.find(r => !lanesUsed.has(r)) || 'mid'; lanesUsed.add(lane);
-        const pref = { top: ['brakka', 'korr', 'tork', 'grim'], jungle: ['thorne', 'korr', 'vesh', 'tork'], mid: ['orin', 'nyx', 'vesh', 'rook', 'seren'], bot: ['lyra', 'yana', 'rook'], support: ['sela', 'mira', 'grim'] }[lane].slice().sort(() => Math.random() - 0.5);
+        const pref = { top: ['brakka', 'korr', 'tork', 'grim', 'hael', 'borun'], jungle: ['thorne', 'korr', 'vesh', 'tork', 'baku', 'sira'], mid: ['orin', 'nyx', 'vesh', 'rook', 'seren', 'pell', 'elo', 'sira'], bot: ['lyra', 'yana', 'rook', 'hana'], support: ['sela', 'mira', 'grim', 'teo', 'borun'] }[lane].slice().sort(() => Math.random() - 0.5);
         const avail = D.HERO_IDS.filter(h => !used.has(h));
         const hero = pref.find(h => !used.has(h)) || avail[Math.floor(Math.random() * avail.length)];
         used.add(hero);

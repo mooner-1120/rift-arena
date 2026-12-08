@@ -174,3 +174,7 @@ body.ended #topbar, body.ended #minimap, body.ended #hud, body.ended #deathOverl
 body.ended #tut { display: none !important; }
 body.tutmode #killfeed { top: 330px; }
 #tut { z-index: 30; }
+#heroGrid { grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 4px; }
+.hcard { padding: 4px 2px; }
+.hcard .g { font-size: 22px; height: 34px; width: 34px; margin-bottom: 2px; }
+.hcard .n { font-size: 12px; } .hcard .r { font-size: 10px; }
