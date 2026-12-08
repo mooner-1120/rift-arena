@@ -243,8 +243,8 @@ function think(g, h) {
     const lowT = enemies.find(e => e.hp < e.maxHp * 0.15 && dist(e, h) < 400);
     if (!(lowT && hpPct > 0.5)) { const a = Math.atan2(h.y - u.y, h.x - u.x); moveTo(g, h, u.x + Math.cos(a) * (u.range + 300), u.y + Math.sin(a) * (u.range + 300)); return; }
   }
-  // fight decision
-  if (enemies.length) {
+  // fight decision (no early rushes before the first waves meet unless already engaged)
+  if (enemies.length && (g.time > 85 || g.time - h.lastCombat < 2)) {
     let tgt = null, bs = 1e9;
     for (const e of enemies) { const sc = e.hp * (e.kind === 'hero' ? 1 : 2) + dist(e, h) * 0.8; if (sc < bs) { bs = sc; tgt = e; } }
     const tower = enemyTowerNear(g, h, tgt.x, tgt.y, 100);

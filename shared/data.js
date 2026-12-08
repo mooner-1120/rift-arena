@@ -61,7 +61,7 @@
     for (const team of [0, 1]) {
       const n = D.NEXUS[0]; const pts = [[n.x + 330, n.y - 120], [n.x + 120, n.y - 330]];
       for (const [x, y] of pts) out.push({ type: 'tower', tier: 4, lane: 'nexus', team, x: team ? y : x, y: team ? x : y, name: 'nexustower' });
-      out.push({ type: 'nexus', team, x: n.x, y: n.y });
+      out.push({ type: 'nexus', team, x: D.NEXUS[team].x, y: D.NEXUS[team].y });
     }
     return out;
   };
@@ -319,7 +319,7 @@
       ranged: false, range: 190, base: { hp: 670, mp: 320, ad: 68, armor: 37, mr: 32, as: 0.65, ms: 345, hpg: 108, mpg: 42, adg: 3.7, armorg: 4.4, mrg: 2, asg: 0.025 },
       passive: { name: '서리 갑주', desc: '전투에서 벗어난 지 6초가 지나면 최대 체력 6%의 보호막을 얻습니다.', type: 'oocShield', pct: 0.06 },
       abilities: [
-        { key: 'Q', name: '서리 투창', type: 'skillshot', range: 850, speed: 1800, width: 70, cd: [8, 7.5, 7, 6.5, 6], mana: [45, 50, 55, 60, 65], dmg: [70, 110, 150, 190, 230], bad: 0.9, slow: [0.4, 1.5], desc: '얼음 창을 던져 처음 맞은 적에게 피해를 주고 둔화시킵니다.' },
+        { key: 'Q', name: '서리 투창', type: 'skillshot', range: 850, speed: 1800, width: 70, cd: [8, 7.5, 7, 6.5, 6], mana: [45, 50, 55, 60, 65], dmg: [80, 125, 170, 215, 260], bad: 1.0, slow: [0.45, 1.75], desc: '얼음 창을 던져 처음 맞은 적에게 피해를 주고 둔화시킵니다.' },
         { key: 'W', name: '빙결 갑옷', type: 'buff_self', cd: [15, 14, 13, 12, 11], mana: [60, 60, 60, 60, 60], dur: 4, shield: [70, 100, 130, 160, 190], shieldHp: 0.06, mr: [15, 20, 25, 30, 35], desc: '얼음 갑옷을 둘러 보호막과 마법 저항력을 얻습니다.' },
         { key: 'E', name: '빙판 돌격', type: 'dash', range: 550, speed: 1500, passHit: true, cd: [13, 12, 11, 10, 9], mana: [50, 50, 50, 50, 50], dmg: [60, 95, 130, 165, 200], bad: 0.6, desc: '얼음 위를 미끄러지듯 돌진하며 경로의 모든 적에게 피해를 줍니다.' },
         { key: 'R', name: '영구 동토', type: 'aoe_ground', range: 700, radius: 400, delay: 0.6, cd: [110, 95, 80], mana: [100, 100, 100], dmg: [150, 250, 350], bad: 0.8, root: [1.25, 1.5, 1.75], desc: '지정한 지역을 얼려 범위 안 모든 적을 속박합니다.' },
@@ -366,7 +366,7 @@
         { key: 'Q', name: '달빛 베기', type: 'dash', range: 450, speed: 1600, passHit: true, cd: [8, 7.5, 7, 6.5, 6], mana: [40, 45, 50, 55, 60], dmg: [70, 105, 140, 175, 210], bad: 0.8, desc: '전방으로 질주하며 경로의 모든 적을 벱니다.' },
         { key: 'W', name: '초승 원무', type: 'aoe_self', radius: 300, cd: [10, 9.5, 9, 8.5, 8], mana: [50, 50, 50, 50, 50], dmg: [60, 95, 130, 165, 200], bad: 0.7, slow: [0.35, 1], desc: '원을 그리며 칼을 휘둘러 주변 적에게 피해를 주고 둔화시킵니다.' },
         { key: 'E', name: '그림자 숨기', type: 'buff_self', cd: [20, 18, 16, 14, 12], mana: [60, 60, 60, 60, 60], dur: 2.5, stealth: true, ms: [0.3, 0.35, 0.4, 0.45, 0.5], desc: '그림자에 숨어 은신하고 이동 속도가 증가합니다.' },
-        { key: 'R', name: '만월의 처단', type: 'targeted', target: 'enemy', heroOnly: true, range: 550, blinkTo: true, cd: [100, 80, 60], mana: [100, 100, 100], dmg: [150, 250, 350], bad: 1.0, missingHp: 0.25, resetOnKill: true, desc: '적 영웅에게 순간이동해 잃은 체력에 비례한 큰 피해를 줍니다. 처치 시 재사용 대기시간 초기화.' },
+        { key: 'R', name: '만월의 처단', type: 'targeted', target: 'enemy', heroOnly: true, range: 600, blinkTo: true, cd: [85, 65, 45], mana: [100, 100, 100], dmg: [150, 250, 350], bad: 1.0, missingHp: 0.25, resetOnKill: true, desc: '적 영웅에게 순간이동해 잃은 체력에 비례한 큰 피해를 줍니다. 처치 시 재사용 대기시간 초기화.' },
       ],
     },
     teo: {
@@ -382,7 +382,7 @@
     },
     baku: {
       name: '바쿠', title: '늪지의 포식자', role: '정글러', color: '#558b2f', glyph: '🐊',
-      ranged: false, range: 165, base: { hp: 640, mp: 290, ad: 65, armor: 34, mr: 32, as: 0.64, ms: 345, hpg: 104, mpg: 38, adg: 3.6, armorg: 4.3, mrg: 1.9, asg: 0.025 },
+      ranged: false, range: 165, base: { hp: 670, mp: 290, ad: 67, armor: 37, mr: 33, as: 0.65, ms: 350, hpg: 108, mpg: 38, adg: 3.6, armorg: 4.3, mrg: 1.9, asg: 0.025 },
       passive: { name: '포식', desc: '몬스터에게 30% 추가 피해를 주고, 몬스터 처치 시 체력 40을 회복합니다.', type: 'monsterBonus' },
       abilities: [
         { key: 'Q', name: '물어뜯기', type: 'targeted', target: 'enemy', range: 250, cd: [7, 6.5, 6, 5.5, 5], mana: [35, 40, 45, 50, 55], dmg: [80, 120, 160, 200, 240], bad: 1.0, slow: [0.3, 1], desc: '대상을 물어뜯어 큰 물리 피해를 주고 둔화시킵니다.' },
