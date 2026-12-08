@@ -52,7 +52,7 @@ function startGame(room) {
     }
   }
   if (room.tutorial) ps.push({ id: 'tutbot', name: '훈련 상대', team: 1, hero: 'sela', spells: ['heal', 'barrier'], lane: 'mid', bot: true, passive: true });
-  const game = new Game(ps, { onEnd: (w) => endGame(room, w), fastStart: process.env.FAST === '1' });
+  const game = new Game(ps, { tutorial: !!room.tutorial, onEnd: (w) => endGame(room, w), fastStart: process.env.FAST === '1' });
   room.game = game;
   const byPid = new Map(game.heroes.map(h => [h.pid, h]));
   room.byPid = byPid;

@@ -164,7 +164,7 @@ body.ended #topbar, body.ended #minimap, body.ended #hud, body.ended #deathOverl
 .tier-s { border-color: #7a8a9a !important; } .tier-k { border-color: #4a6a8a !important; } .tier-b { border-color: #6aa06a !important; } .tier-l { border-color: #d0a040 !important; box-shadow: inset 0 0 8px #d0a04066; } .tier-c { border-color: #a05050 !important; }
 
 #tutBtn { margin-top: 8px; width: 100%; }
-#tut { position: absolute; top: 60px; left: 16px; width: 400px; max-width: 92vw; background: #0b1420f2; border: 2px solid #c8aa6e; border-radius: 6px; padding: 10px 14px; z-index: 14; box-shadow: 0 0 24px #000a; pointer-events: auto; }
+#tut { position: absolute; top: 60px; right: 16px; width: 380px; max-width: 92vw; background: #0b1420f2; border: 2px solid #c8aa6e; border-radius: 6px; padding: 10px 14px; z-index: 14; box-shadow: 0 0 24px #000a; pointer-events: auto; }
 #tut .tut-head { display: flex; justify-content: space-between; align-items: center; color: #9aa; font-size: 12px; }
 #tutTitle { font-size: 19px; font-weight: 800; color: #f0d890; margin: 4px 0; }
 #tutBody { font-size: 14px; line-height: 1.5; color: #e8e8e8; }
@@ -172,3 +172,5 @@ body.ended #topbar, body.ended #minimap, body.ended #hud, body.ended #deathOverl
 #tutProg { margin-top: 6px; font-size: 13px; color: #7fe07f; font-weight: 700; }
 #tut.done { border-color: #7fe07f; }
 body.ended #tut { display: none !important; }
+body.tutmode #killfeed { top: 330px; }
+#tut { z-index: 30; }

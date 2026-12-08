@@ -241,8 +241,8 @@
     { t: '아이템 사기', b: '먼저 장비부터! 아이템은 <b>우물(시작 지점)</b>에서만 살 수 있습니다. <kbd>P</kbd>로 상점을 열고 <b>추천</b> 탭의 <b>다음 추천</b> 아이템을 <b>우클릭</b>(또는 선택 후 구매)하세요.', ok: () => me && me.items.some(Boolean) },
     { t: '이동하기', b: '<b>마우스 오른쪽 클릭</b>으로 이동합니다. 화면에 표시된 <b>노란 원</b>으로 이동해 보세요.<br>카메라는 <kbd>Space</kbd>로 내 영웅에게 맞추고, <kbd>Y</kbd>로 고정/자유 시점을 바꿉니다.', marker: () => ({ x: 1150, y: 6850, r: 220 }), ok: () => me && Math.hypot(me.x - 1150, me.y - 6850) < 260 },
     { t: '스킬 배우기', b: '레벨이 오르면 스킬 포인트가 생깁니다. <kbd>Shift</kbd>+<kbd>Q</kbd> 또는 스킬 아이콘 위 <b>+</b> 버튼으로 <b>Q 스킬</b>을 배우세요.', ok: () => me && me.ranks[0] > 0 },
-    { t: '라인으로 가기', b: '미드 라인의 <b>아군 포탑 앞</b>(노란 원)으로 이동하세요. <b>미니맵을 우클릭</b>해도 그곳으로 이동합니다.', marker: () => ({ x: 3250, y: 4750, r: 260 }), ok: () => me && Math.hypot(me.x - 3250, me.y - 4750) < 400 },
-    { t: '미니언 막타', b: '미니언은 <b>마지막 일격</b>을 넣어야 골드를 줍니다. 체력이 낮아 <b>흰 테두리</b>가 생긴 적 미니언을 우클릭해서 처치하세요.', n: 4, prog: () => (me.cs || 0) - tut.cs0, ok: () => me && (me.cs || 0) - tut.cs0 >= 4 },
+    { t: '라인으로 가기', b: '미드 라인의 <b>아군 포탑 앞</b>(노란 원)으로 이동하세요. <b>미니맵을 우클릭</b>해도 그곳으로 이동합니다.', marker: () => ({ x: 3600, y: 4400, r: 260 }), ok: () => me && Math.hypot(me.x - 3600, me.y - 4400) < 400 },
+    { t: '미니언 막타', b: '미니언은 <b>마지막 일격</b>을 넣어야 골드를 줍니다. 체력이 낮아 <b>흰 테두리</b>가 생긴 적 미니언을 우클릭해서 처치하세요.<br><span class="dim">미니언 웨이브는 30초마다 양쪽 기지에서 출발해 라인 중앙에서 만납니다. 아군 미니언 뒤에 서 있으세요.</span>', n: 4, prog: () => (me.cs || 0) - tut.cs0, ok: () => me && (me.cs || 0) - tut.cs0 >= 4 },
     { t: '스킬 사용', b: '<kbd>Q</kbd>를 누르면 범위 표시가 나오고, <b>키를 떼는 순간 커서 방향</b>으로 시전됩니다. 적 미니언이나 적 영웅을 향해 Q를 써보세요.', ok: () => me && me.cds[0] > 0 },
     { t: '적 영웅과 교전', b: '빨간 체력바의 <b>훈련 상대</b>(적 영웅)를 기본 공격과 스킬로 공격해 <b>300 피해</b>를 주세요.<br>⚠ <b>적 포탑</b> 사거리(빨간 원) 안으로는 들어가지 마세요 — 아군 미니언이 맞고 있을 때만 안전합니다.', n: 300, prog: () => tut.f.hitHero || 0, ok: () => (tut.f.hitHero || 0) >= 300 },
     { t: '와드로 시야 확보', b: '풀숲과 강은 안개에 가려 보이지 않습니다. 커서를 풀숲에 두고 <kbd>4</kbd>를 눌러 <b>와드</b>를 설치하세요.', ok: () => tut.f.ward },
@@ -250,8 +250,8 @@
     { t: '튜토리얼 완료! 🎉', b: '게임의 목표는 <b>포탑 → 억제기 → 넥서스</b>를 차례로 부수는 것입니다.<br><kbd>Tab</kbd> 점수판 · <kbd>F1</kbd> 조작법 · <kbd>D</kbd>/<kbd>F</kbd> 소환사 주문 · <kbd>Enter</kbd> 채팅<br>계속 연습하거나 <b>튜토리얼 종료</b>를 눌러 친구들과 실전을 시작하세요!', ok: () => false, last: true },
   ];
   function tutStart(on) {
-    if (!on) { tut = null; $('tut').classList.add('hidden'); return; }
-    tut = { i: 0, f: {}, cs0: 0 }; $('tut').classList.remove('hidden'); $('help').classList.add('hidden'); tutShow();
+    if (!on) { tut = null; $('tut').classList.add('hidden'); document.body.classList.remove('tutmode'); return; }
+    tut = { i: 0, f: {}, cs0: 0 }; $('tut').classList.remove('hidden'); document.body.classList.add('tutmode'); $('help').classList.add('hidden'); tutShow();
   }
   function tutShow() {
     const st = TUT_STEPS[tut.i]; tut.marker = st.marker ? st.marker() : null; tut.cs0 = me ? me.cs || 0 : 0;
@@ -259,9 +259,10 @@
     $('tutTitle').textContent = st.t; $('tutBody').innerHTML = st.b; $('tutProg').textContent = '';
     $('tut').classList.toggle('done', !!st.last); $('tutSkip').textContent = st.last ? '로비로 나가기' : '튜토리얼 종료';
   }
+  function nearEnemyMinion() { for (const u of units.values()) if (u.k === 'm' && u.team !== myTeam && Math.hypot(u.x - me.x, u.y - me.y) < 1200) return true; return false; }
   function tutTick() {
     if (!tut || !me) return; const st = TUT_STEPS[tut.i];
-    if (st.prog) $('tutProg').textContent = `진행: ${Math.min(st.n, Math.floor(st.prog()))} / ${st.n}`;
+    if (st.prog) { let w = ''; if (st.t === '미니언 막타' && !nearEnemyMinion()) w = ' · 미니언 웨이브를 기다리는 중...'; $('tutProg').textContent = `진행: ${Math.min(st.n, Math.floor(st.prog()))} / ${st.n}${w}`; }
     if (st.ok()) { tut.i++; audio.play('gold'); tutShow(); }
   }
   setInterval(tutTick, 250);
@@ -332,18 +333,19 @@
 
   // ================= MINIMAP =================
   const mm = $('minimap'), mctx = mm.getContext('2d'); let mmBg = null;
-  let wallTex = null, wallShadow = null;
+  let wallTex = null, wallShadow = null, wallRim = null;
   function buildWalls() {
     const N = D.MAP_W / terrain.cell, S = 1024, k = S / N;
     const m = document.createElement('canvas'); m.width = N; m.height = N; const mc = m.getContext('2d'); const id = mc.createImageData(N, N);
     for (let i = 0; i < N * N; i++) { const w = terrain.mask[i] === '0'; id.data[i * 4 + 3] = w ? 255 : 0; }
     mc.putImageData(id, 0, 0);
     const mk = () => { const c = document.createElement('canvas'); c.width = S; c.height = S; const x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.filter = 'blur(3px)'; x.drawImage(m, 0, 0, S, S); x.filter = 'none'; return [c, x]; };
-    const [sh, sx] = mk(); sx.globalCompositeOperation = 'source-in'; sx.fillStyle = 'rgba(0,0,0,0.55)'; sx.fillRect(0, 0, S, S); wallShadow = sh;
+    const [sh, sx] = mk(); sx.globalCompositeOperation = 'source-in'; sx.fillStyle = 'rgba(0,0,0,0.7)'; sx.fillRect(0, 0, S, S); wallShadow = sh;
+    const [rm, rx] = mk(); rx.globalCompositeOperation = 'source-in'; rx.fillStyle = '#c8b27a'; rx.fillRect(0, 0, S, S); wallRim = rm;
     const [wt, wx] = mk(); wx.globalCompositeOperation = 'source-atop';
-    wx.fillStyle = '#123018'; wx.fillRect(0, 0, S, S);
+    wx.fillStyle = '#0d2412'; wx.fillRect(0, 0, S, S);
     let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    for (let i = 0; i < 9000; i++) { const x = rnd() * S, y = rnd() * S, r = 3 + rnd() * 7; const c = ['#17391d', '#1d4523', '#22512a', '#143319', '#285c2f'][(rnd() * 5) | 0];
+    for (let i = 0; i < 9000; i++) { const x = rnd() * S, y = rnd() * S, r = 3 + rnd() * 7; const c = ['#112c16', '#16371b', '#1b4221', '#0f2713', '#204c26'][(rnd() * 5) | 0];
       wx.fillStyle = c; wx.beginPath(); wx.arc(x, y, r, 0, 7); wx.fill(); wx.fillStyle = 'rgba(120,180,100,0.10)'; wx.beginPath(); wx.arc(x - r * 0.3, y - r * 0.3, r * 0.45, 0, 7); wx.fill(); }
     wallTex = wt;
   }
@@ -434,7 +436,8 @@
     // camps clearings
     for (const c of D.CAMPS) { if (c.x < vx0 - 400 || c.x > vx1 + 400 || c.y < vy0 - 400 || c.y > vy1 + 400) continue; if (c.side < 0) continue; ctx.fillStyle = 'rgba(90,75,50,0.45)'; ctx.beginPath(); ctx.arc(c.x, c.y, 260, 0, 7); ctx.fill(); }
     if (!terrain) return;
-    if (wallTex) { ctx.drawImage(wallShadow, 45, 60, D.MAP_W, D.MAP_H); ctx.drawImage(wallTex, 0, 0, D.MAP_W, D.MAP_H); }
+    if (terrain.corridors) { ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(120,100,62,0.55)'; ctx.lineWidth = 300; for (const q of terrain.corridors) { if (Math.max(q[0], q[2]) < vx0 - 300 || Math.min(q[0], q[2]) > vx1 + 300 || Math.max(q[1], q[3]) < vy0 - 300 || Math.min(q[1], q[3]) > vy1 + 300) continue; for (const [a, b, c, d] of [[q[0], q[1], q[2], q[3]], [q[1], q[0], q[3], q[2]]]) { ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); } } }
+    if (wallTex) { ctx.globalAlpha = 0.55; ctx.drawImage(wallRim, -28, -28, D.MAP_W + 56, D.MAP_H + 56); ctx.globalAlpha = 1; ctx.drawImage(wallShadow, 45, 60, D.MAP_W, D.MAP_H); ctx.drawImage(wallTex, 0, 0, D.MAP_W, D.MAP_H); }
     // rocks
     for (const r of terrain.rocks.concat(terrain.deco || [])) {
       if (r.x + r.r < vx0 || r.x - r.r > vx1 || r.y + r.r < vy0 || r.y - r.r > vy1) continue;

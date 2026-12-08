@@ -233,7 +233,7 @@ function think(g, h) {
     s.br = 'retreat'; moveTo(g, h, f.x, f.y); return;
   }
   // recall if rich & no enemies
-  if (!enemies.length && g.time - h.lastCombat > 2.5 && h.gold > 1050 + h.level * 25 && !s.buildDone && h.gold < 50000 && !inBase && h.recallT < 0 && dist(h, f) > 3000) { g.order(h, { t: 'recall' }); return; }
+  if (!enemies.length && g.time - h.lastCombat > 2.5 && h.gold > 850 + h.level * 20 && !s.buildDone && h.gold < 50000 && !inBase && h.recallT < 0 && dist(h, f) > 3000) { g.order(h, { t: 'recall' }); return; }
   if (!enemies.length && hpPct < 0.45 && h.recallT < 0 && dist(h, f) > 2500 && g.time - h.lastCombat > 2.5) { g.order(h, { t: 'recall' }); return; }
 
   if (D.HEROES[h.heroId].role === '서포터' || h.ranks.some((r, i) => r && D.HEROES[h.heroId].abilities[i].target === 'ally')) supportHeal(g, h);
@@ -335,7 +335,8 @@ function laning(g, h, s, lane) {
     // anticipate incoming minion damage during windup / travel / walking
     const allyM = [...g.units.values()].filter(u => (u.kind === 'minion' || u.kind === 'tower') && u.team === h.team && !u.dead && u.target && dist(u, h) < 1600);
     const lead = (m) => { const d = Math.max(0, dist(h, m) - h.range); const tt = 0.3 + d / (g.moveSpeed(h) || 330) + (h.ranged ? dist(h, m) / 1500 : 0); let dps = 0; for (const a of allyM) if (a.target === m.id) dps += a.ad * a.as; return dmgEst + dps * tt * 0.8 + 8; };
-    let lh = mins.filter(m => m.hp <= lead(m) && lhOk(m)).sort((a, b) => a.hp - b.hp)[0];
+    const carryNear = h.lane === 'support' && g.heroes.some(a => a !== h && a.team === h.team && !a.dead && a.lane !== 'support' && dist(a, h) < 1000);
+    let lh = carryNear ? null : mins.filter(m => m.hp <= lead(m) && lhOk(m)).sort((a, b) => a.hp - b.hp)[0];
     if (lh) { if (h.target !== lh.id) g.order(h, { t: 'attack', id: lh.id }); return; }
     // trade with the enemy laner when healthy and the target is not under its tower
     const foe = g.heroes.filter(e => e.team !== h.team && !e.dead && g.visibleTo(e, h.team) && dist(e, h) < h.range + 220 && !enemyTowerNear(g, h, e.x, e.y, 0)).sort((a, b) => a.hp - b.hp)[0];
