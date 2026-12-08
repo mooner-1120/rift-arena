@@ -125,7 +125,36 @@
       const a0 = p === D.PITS.dragon ? Math.PI * 0.25 : Math.PI * 1.25;
       for (let a = -1.1; a <= 1.1; a += 0.37) rocks.push({ x: p.x + Math.cos(a0 + a) * 560, y: p.y + Math.sin(a0 + a) * 560, r: 130 });
     }
-    return { rocks, brush };
+    // ---- walkable mask: lanes, river, bases, camps, pits, brush and jungle corridors; everything else is wall
+    const CS = D.WALL_CELL = 50; const GW = D.MAP_W / CS, GH = D.MAP_H / CS;
+    const corridors = [];
+    const lanePts = []; for (const k in D.LANES) { const pl = D.LANES[k]; for (let i = 1; i < pl.length; i++) { const L = Math.hypot(pl[i][0] - pl[i - 1][0], pl[i][1] - pl[i - 1][1]); for (let d = 0; d <= L; d += 100) lanePts.push([pl[i - 1][0] + (pl[i][0] - pl[i - 1][0]) * d / L, pl[i - 1][1] + (pl[i][1] - pl[i - 1][1]) * d / L]); } }
+    const nearestOn = (x, y, pts) => { let b = null, bd = 1e9; for (const p of pts) { const d = Math.hypot(p[0] - x, p[1] - y); if (d < bd) { bd = d; b = p; } } return [b, bd]; };
+    const riverPts = []; for (let t = 0; t <= 1; t += 0.01) riverPts.push([D.RIVER[0][0] + (D.RIVER[1][0] - D.RIVER[0][0]) * t, D.RIVER[0][1] + (D.RIVER[1][1] - D.RIVER[0][1]) * t]);
+    const jcamps = camps.filter(c => c.side >= 0);
+    for (const c of jcamps) {
+      const [lp] = nearestOn(c.x, c.y, lanePts); corridors.push([c.x, c.y, lp[0], lp[1]]);
+      const [rp, rd] = nearestOn(c.x, c.y, riverPts); if (rd < 2600) corridors.push([c.x, c.y, rp[0], rp[1]]);
+      const others = jcamps.filter(o => o !== c && o.side === c.side).sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y)).slice(0, 2);
+      for (const o of others) if (Math.hypot(o.x - c.x, o.y - c.y) < 2600) corridors.push([c.x, c.y, o.x, o.y]);
+    }
+    for (const b of brush) { const [lp, ld] = nearestOn(b.x, b.y, lanePts); const [rp, rd] = nearestOn(b.x, b.y, riverPts); const p = ld < rd ? lp : rp; if (Math.min(ld, rd) > 250) corridors.push([b.x, b.y, p[0], p[1]]); }
+    const walk = (x, y) => {
+      if (x < 140 || y < 140 || x > D.MAP_W - 140 || y > D.MAP_H - 140) return false;
+      if (laneDist(x, y) < 330) return true;
+      if (riverD(x, y) < 400) return true;
+      for (const t of [0, 1]) if (Math.hypot(x - BASE[t].x, y - BASE[t].y) < 1750 || Math.hypot(x - D.FOUNTAIN[t].x, y - D.FOUNTAIN[t].y) < D.FOUNTAIN_R + 150) return true;
+      for (const c of camps) if (Math.hypot(x - c.x, y - c.y) < (c.side < 0 ? 680 : 430)) return true;
+      for (const b of brush) if (Math.hypot(x - b.x, y - b.y) < b.r + 70) return true;
+      for (const q of corridors) if (segDist(x, y, q[0], q[1], q[2], q[3]) < 210) return true;
+      return false;
+    };
+    let mask = '';
+    for (let gy = 0; gy < GH; gy++) for (let gx = 0; gx < GW; gx++) { const x = gx * CS + CS / 2, y = gy * CS + CS / 2; mask += (walk(x, y) || walk(y, x)) ? '1' : '0'; }
+    // decorative rocks only where they don't block paths
+    const deco = rocks.filter(r => !walk(r.x, r.y) && !walk(r.y, r.x));
+    const pitWalls = rocks.filter(r => pits.some(p => Math.abs(Math.hypot(r.x - p.x, r.y - p.y) - 560) < 5));
+    return { rocks: pitWalls, deco, brush, mask, cell: CS, corridors };
   };
 
   // ---------------- HEROES ----------------

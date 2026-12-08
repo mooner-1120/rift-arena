@@ -11,7 +11,7 @@
 
   let myPid = null, lobby = null, myLobby = null;
   let terrain = null;
-  fetch('/terrain.json').then(r => r.json()).then(t => { terrain = t; buildMinimapBg(); });
+  fetch('/terrain.json').then(r => r.json()).then(t => { terrain = t; buildWalls(); buildMinimapBg(); });
 
   // ================= JOIN / LOBBY =================
   $('nameIn').value = localStorage.getItem('moba_name') || '';
@@ -331,12 +331,28 @@
 
   // ================= MINIMAP =================
   const mm = $('minimap'), mctx = mm.getContext('2d'); let mmBg = null;
+  let wallTex = null, wallShadow = null;
+  function buildWalls() {
+    const N = D.MAP_W / terrain.cell, S = 1024, k = S / N;
+    const m = document.createElement('canvas'); m.width = N; m.height = N; const mc = m.getContext('2d'); const id = mc.createImageData(N, N);
+    for (let i = 0; i < N * N; i++) { const w = terrain.mask[i] === '0'; id.data[i * 4 + 3] = w ? 255 : 0; }
+    mc.putImageData(id, 0, 0);
+    const mk = () => { const c = document.createElement('canvas'); c.width = S; c.height = S; const x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.filter = 'blur(3px)'; x.drawImage(m, 0, 0, S, S); x.filter = 'none'; return [c, x]; };
+    const [sh, sx] = mk(); sx.globalCompositeOperation = 'source-in'; sx.fillStyle = 'rgba(0,0,0,0.55)'; sx.fillRect(0, 0, S, S); wallShadow = sh;
+    const [wt, wx] = mk(); wx.globalCompositeOperation = 'source-atop';
+    wx.fillStyle = '#123018'; wx.fillRect(0, 0, S, S);
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 9000; i++) { const x = rnd() * S, y = rnd() * S, r = 3 + rnd() * 7; const c = ['#17391d', '#1d4523', '#22512a', '#143319', '#285c2f'][(rnd() * 5) | 0];
+      wx.fillStyle = c; wx.beginPath(); wx.arc(x, y, r, 0, 7); wx.fill(); wx.fillStyle = 'rgba(120,180,100,0.10)'; wx.beginPath(); wx.arc(x - r * 0.3, y - r * 0.3, r * 0.45, 0, 7); wx.fill(); }
+    wallTex = wt;
+  }
   function buildMinimapBg() {
     mmBg = document.createElement('canvas'); mmBg.width = 240; mmBg.height = 240; const c = mmBg.getContext('2d'); const s = 240 / D.MAP_W;
     c.fillStyle = '#1f3a22'; c.fillRect(0, 0, 240, 240);
     c.strokeStyle = '#6b5a3a'; c.lineWidth = 9; c.lineCap = 'round'; c.lineJoin = 'round';
     for (const k in D.LANES) { c.beginPath(); D.LANES[k].forEach((p, i) => i ? c.lineTo(p[0] * s, p[1] * s) : c.moveTo(p[0] * s, p[1] * s)); c.stroke(); }
     c.strokeStyle = '#2b5f86'; c.lineWidth = 12; c.beginPath(); c.moveTo(D.RIVER[0][0] * s, D.RIVER[0][1] * s); c.lineTo(D.RIVER[1][0] * s, D.RIVER[1][1] * s); c.stroke();
+    if (wallTex) { c.globalAlpha = 0.9; c.drawImage(wallTex, 0, 0, 240, 240); c.globalAlpha = 1; }
     c.fillStyle = '#0f1a12'; for (const r of terrain.rocks) { c.beginPath(); c.arc(r.x * s, r.y * s, r.r * s, 0, 7); c.fill(); }
     c.fillStyle = '#2f6b2f'; for (const b of terrain.brush) { c.beginPath(); c.arc(b.x * s, b.y * s, b.r * s, 0, 7); c.fill(); }
     for (const t of [0, 1]) { c.fillStyle = t ? '#4a2020' : '#1c2c4a'; c.beginPath(); c.arc(D.BASE[t].x * s, D.BASE[t].y * s, 1500 * s, 0, 7); c.fill(); }
@@ -417,8 +433,9 @@
     // camps clearings
     for (const c of D.CAMPS) { if (c.x < vx0 - 400 || c.x > vx1 + 400 || c.y < vy0 - 400 || c.y > vy1 + 400) continue; if (c.side < 0) continue; ctx.fillStyle = 'rgba(90,75,50,0.45)'; ctx.beginPath(); ctx.arc(c.x, c.y, 260, 0, 7); ctx.fill(); }
     if (!terrain) return;
+    if (wallTex) { ctx.drawImage(wallShadow, 45, 60, D.MAP_W, D.MAP_H); ctx.drawImage(wallTex, 0, 0, D.MAP_W, D.MAP_H); }
     // rocks
-    for (const r of terrain.rocks) {
+    for (const r of terrain.rocks.concat(terrain.deco || [])) {
       if (r.x + r.r < vx0 || r.x - r.r > vx1 || r.y + r.r < vy0 || r.y - r.r > vy1) continue;
       ctx.fillStyle = '#00000055'; ctx.beginPath(); ctx.arc(r.x + 18, r.y + 22, r.r, 0, 7); ctx.fill();
       const g = ctx.createRadialGradient(r.x - r.r * 0.35, r.y - r.r * 0.4, r.r * 0.1, r.x, r.y, r.r);

@@ -4,7 +4,7 @@ const Nav = require('./nav');
 const AI = require('./ai');
 
 const TERRAIN = D.buildTerrain();
-const NAV = new Nav(TERRAIN.rocks);
+const NAV = new Nav(TERRAIN);
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 

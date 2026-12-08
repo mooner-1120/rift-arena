@@ -4,12 +4,19 @@ const CELL = 100;
 const GW = Math.ceil(D.MAP_W / CELL), GH = Math.ceil(D.MAP_H / CELL);
 
 class Nav {
-  constructor(rocks) {
-    this.rocks = rocks;
+  constructor(terrain) {
+    const rocks = terrain.rocks; this.rocks = rocks;
+    // fine wall mask (center-walkable cells)
+    const WC = this.wc = terrain.cell; const MW = this.mw = D.MAP_W / WC;
+    this.wall = new Uint8Array(MW * MW); for (let i = 0; i < this.wall.length; i++) this.wall[i] = terrain.mask[i] === '1' ? 0 : 1;
+    // nearest free cell for every wall cell (multi-source BFS)
+    this.near = new Int32Array(MW * MW).fill(-1); const q = [];
+    for (let i = 0; i < this.wall.length; i++) if (!this.wall[i]) { this.near[i] = i; q.push(i); }
+    for (let h = 0; h < q.length; h++) { const i = q[h], x = i % MW, y = (i / MW) | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= MW || ny >= MW) continue; const j = ny * MW + nx; if (this.near[j] < 0) { this.near[j] = this.near[i]; q.push(j); } } }
     this.blocked = new Uint8Array(GW * GH);
     for (let gy = 0; gy < GH; gy++) for (let gx = 0; gx < GW; gx++) {
       const x = gx * CELL + CELL / 2, y = gy * CELL + CELL / 2;
-      let b = x < 150 || y < 150 || x > D.MAP_W - 150 || y > D.MAP_H - 150;
+      let b = x < 150 || y < 150 || x > D.MAP_W - 150 || y > D.MAP_H - 150 || this.isWall(x, y);
       if (!b) for (const r of rocks) { if (Math.hypot(x - r.x, y - r.y) < r.r + 35) { b = true; break; } }
       this.blocked[gy * GW + gx] = b ? 1 : 0;
     }
@@ -21,9 +28,11 @@ class Nav {
       for (let a = x0; a <= x1; a++) for (let b = y0; b <= y1; b++) { const k = a * 1000 + b; if (!this.bucket.has(k)) this.bucket.set(k, []); this.bucket.get(k).push(r); }
     }
   }
+  isWall(x, y) { const gx = Math.floor(x / this.wc), gy = Math.floor(y / this.wc); if (gx < 0 || gy < 0 || gx >= this.mw || gy >= this.mw) return true; return this.wall[gy * this.mw + gx] === 1; }
   rocksNear(x, y) { return this.bucket.get(Math.floor(x / 500) * 1000 + Math.floor(y / 500)) || []; }
   isBlockedPt(x, y, rad = 0) {
     if (x < 120 || y < 120 || x > D.MAP_W - 120 || y > D.MAP_H - 120) return true;
+    if (this.isWall(x, y)) return true;
     for (const r of this.rocksNear(x, y)) if (Math.hypot(x - r.x, y - r.y) < r.r + rad) return true;
     return false;
   }
@@ -34,6 +43,12 @@ class Nav {
     for (const r of this.rocksNear(u.x, u.y)) {
       const dx = u.x - r.x, dy = u.y - r.y; const d = Math.hypot(dx, dy); const min = r.r + Math.min(u.r, 40);
       if (d < min && d > 0.01) { u.x = r.x + dx / d * min; u.y = r.y + dy / d * min; }
+    }
+    if (this.isWall(u.x, u.y)) {
+      const gx = Math.floor(u.x / this.wc), gy = Math.floor(u.y / this.wc); const j = this.near[gy * this.mw + gx];
+      if (j >= 0) { const fx = (j % this.mw) * this.wc + this.wc / 2, fy = ((j / this.mw) | 0) * this.wc + this.wc / 2; const dx = fx - u.x, dy = fy - u.y, d = Math.hypot(dx, dy) || 1;
+        // step to the cell edge facing the free cell
+        const push = Math.max(0, d - this.wc * 0.45); u.x += dx / d * push; u.y += dy / d * push; }
     }
   }
   cellOf(x, y) { return [Math.max(0, Math.min(GW - 1, Math.floor(x / CELL))), Math.max(0, Math.min(GH - 1, Math.floor(y / CELL)))]; }
