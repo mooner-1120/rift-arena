@@ -188,10 +188,10 @@
     },
     korr: {
       name: '코르', title: '피의 도끼', role: '전사', color: '#c23b3b', glyph: '🪓',
-      ranged: false, range: 175, base: { hp: 680, mp: 0, ad: 70, armor: 36, mr: 32, as: 0.64, ms: 345, hpg: 108, mpg: 0, adg: 3.9, armorg: 4.6, mrg: 2, asg: 0.025 },
+      ranged: false, range: 175, base: { hp: 680, mp: 0, ad: 72, armor: 39, mr: 34, as: 0.65, ms: 345, hpg: 108, mpg: 0, adg: 3.9, armorg: 4.6, mrg: 2, asg: 0.025 },
       passive: { name: '피의 굶주림', desc: '모든 피해의 13%만큼 체력을 회복합니다. 마나를 사용하지 않습니다.', type: 'omnivamp', pct: 0.13 },
       abilities: [
-        { key: 'Q', name: '가르기', type: 'cone', range: 380, angle: 1.9, cd: [7, 6.5, 6, 5.5, 5], mana: [0, 0, 0, 0, 0], dmg: [60, 95, 130, 165, 200], bad: 1.0, healPct: 0.3, desc: '전방을 크게 베고 영웅에게 준 피해의 30%만큼 회복합니다.' },
+        { key: 'Q', name: '가르기', type: 'cone', range: 380, angle: 1.9, cd: [7, 6.5, 6, 5.5, 5], mana: [0, 0, 0, 0, 0], dmg: [75, 115, 155, 195, 235], bad: 1.0, healPct: 0.4, desc: '전방을 크게 베고 영웅에게 준 피해의 40%만큼 회복합니다.' },
         { key: 'W', name: '전투 함성', type: 'aoe_self', radius: 420, cd: [13, 12, 11, 10, 9], mana: [0, 0, 0, 0, 0], dmg: [40, 70, 100, 130, 160], bad: 0.5, slow: [0.45, 2], desc: '함성을 질러 주변 적을 둔화시킵니다.' },
         { key: 'E', name: '도약', type: 'dash', range: 650, speed: 1500, leap: true, land: 220, cd: [14, 13, 12, 11, 10], mana: [0, 0, 0, 0, 0], dmg: [70, 105, 140, 175, 210], bad: 0.7, desc: '지정 위치로 도약해 착지 지점에 피해를 줍니다.' },
         { key: 'R', name: '광폭화', type: 'buff_self', cd: [100, 85, 70], mana: [0, 0, 0], dur: 8, as: [0.5, 0.7, 0.9], adFlat: [30, 50, 70], lifesteal: [0.2, 0.25, 0.3], grow: true, desc: '광폭화해 공격력, 공격 속도, 생명력 흡수가 크게 증가합니다.' },

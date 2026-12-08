@@ -134,7 +134,7 @@ class Game {
     if (src && src.kind === 'minion' && this.isStructure(tgt)) a *= 1 + Math.max(0, this.time / 60 - 15) * 0.07;
     if (src && src.kind === 'hero' && this.isStructure(tgt) && this.time > 20 * 60) a *= 1 + Math.min(0.6, (this.time / 60 - 20) * 0.04);
     if (tgt.kind === 'minion' && tgt.titan) a *= 0.7;
-    if (this.isStructure(tgt) && this.time > 1800) a *= 1 + (this.time - 1800) / 200;
+    if (this.isStructure(tgt) && this.time > 1680) a *= 1 + (this.time - 1680) / 170;
     if (type === 'phys') { let ar = tgt.armor; if (src && src.apen) ar = Math.max(0, ar - src.apen); a *= ar >= 0 ? 100 / (100 + ar) : 2 - 100 / (100 - ar); }
     else if (type === 'magic') { let mr = tgt.mr; if (src && src.mpen) mr = Math.max(0, mr - src.mpen); a *= mr >= 0 ? 100 / (100 + mr) : 2 - 100 / (100 - mr); }
     // damage reduction buffs
@@ -359,6 +359,7 @@ class Game {
   buy(h, id) {
     const it = D.ITEMS[id]; if (!it || !this.inShop(h)) return;
     if (it.boots && h.items.some(x => x && D.ITEMS[x.id].boots && !(it.from || []).includes(x.id))) return;
+    if (it.cat === '시작' && !it.consumable && h.items.some(x => x && D.ITEMS[x.id].cat === '시작' && !D.ITEMS[x.id].consumable)) return;
     if (it.consumable) {
       const ex = h.items.find(x => x && x.id === id);
       if (ex) { if (ex.n >= it.stack || h.gold < it.cost) return; ex.n++; h.gold -= it.cost; this.events.push({ e: 'buy', pid: h.id }); return; }

@@ -154,7 +154,7 @@
   function handleEvent(ev) {
     const t = performance.now();
     switch (ev.e) {
-      case 'dmg': { const u = unitPos(ev.id); if (!u) break; const mine = me && (ev.src === me.id || ev.id === me.id); if (!mine && !(units.get(ev.id) && units.get(ev.id).k === 'h')) break; floaters.push({ x: u.x + (Math.random() - 0.5) * 30, y: u.y - 60, text: ev.v + (ev.c ? '!' : ''), color: ev.id === me?.id ? '#ff5050' : ev.t === 'magic' ? '#b48cff' : ev.t === 'true' ? '#ffffff' : ev.c ? '#ff9b30' : '#ffd890', t, size: ev.c ? 26 : 18 }); if (ev.src === me?.id) audio.play('hit'); break; }
+      case 'dmg': { const u = unitPos(ev.id); if (!u) break; const mine = me && (ev.src === me.id || ev.id === me.id); if (!mine && !(units.get(ev.id) && units.get(ev.id).k === 'h')) break; floaters.push({ x: u.x + (Math.random() - 0.5) * 30, y: u.y - 60, text: ev.v + (ev.c ? '!' : ''), color: ev.id === me?.id ? '#ff5050' : ev.t === 'magic' ? '#b48cff' : ev.t === 'true' ? '#ffffff' : ev.c ? '#ff9b30' : '#ffd890', t, size: ev.c ? 26 : 18 }); if (ev.src === me?.id) { audio.play('hit'); burst(u.x, u.y - 20, ev.c ? '#ff9b30' : '#fff2c0', ev.c ? 9 : 4, ev.c ? 320 : 180); } break; }
       case 'heal': { const u = unitPos(ev.id); if (u) floaters.push({ x: u.x, y: u.y - 70, text: '+' + ev.v, color: '#6fe36f', t, size: 16 }); break; }
       case 'gold': floaters.push({ x: ev.x, y: ev.y - 40, text: '+' + ev.v + 'G', color: '#f0c850', t, size: 15 }); audio.play('gold'); break;
       case 'lvl': { const u = unitPos(ev.id); if (u) fx.push({ k: 'lvl', x: u.x, y: u.y, t, d: 900, id: ev.id }); if (me && ev.id === me.id) audio.play('lvl'); break; }
@@ -164,6 +164,7 @@
         d.innerHTML = `${kh ? kh.glyph + ' ' + esc(ev.kn) : esc(ev.kn)} <span style="color:#c8aa6e">⚔</span> ${vh.glyph} ${esc(ev.vn)}${ev.a && ev.a.length ? ' <span class="dim" style="font-size:11px">+' + ev.a.map(h => D.HEROES[h].glyph).join('') + '</span>' : ''}`;
         $('killfeed').prepend(d); setTimeout(() => d.remove(), 9000); while ($('killfeed').children.length > 6) $('killfeed').lastChild.remove();
         const ally = ev.team === myTeam;
+        { const vp = unitPos(ev.v); if (vp) { burst(vp.x, vp.y, '#ff4040', 30, 520); burst(vp.x, vp.y, '#ffffff', 12, 260); fx.push({ k: 'ring', x: vp.x, y: vp.y, r: 220, c: '#ff5050', t, d: 600 }); } }
         if (ev.first) announce('선취점!', `${ev.kn} 님이 첫 처치를 기록했습니다`, ally);
         else if (ev.streak >= 3) announce(['', '', '', '연속 처치 3회!', '연속 처치 4회!', '전장을 지배하는 중!'][Math.min(5, ev.streak)] || '전설적인 활약!', ev.kn, ally);
         else if (me && ev.v === me.id) announce('처치당했습니다', '', false);
@@ -750,7 +751,7 @@
     $('ptsHint').classList.toggle('hidden', !$('buyHint').classList.contains('hidden') || !(me.pts > 0) || me.lvl > 3 || performance.now() - ptsShownAt > 6000);
     $('ptsHint').textContent = `스킬 포인트 ${me.pts}개 — Ctrl+Q/W/E/R 또는 + 버튼으로 스킬을 배우세요`;
     $('deathOverlay').classList.toggle('hidden', !me.dead || endShown); $('game').classList.toggle('dead', !!me.dead && !endShown); $('respawnT').textContent = me.respawn;
-    if (!$('shop').classList.contains('hidden')) { $('shopGold').textContent = '💰 ' + me.gold; if (Date.now() - lastShopRender > 500) renderShopList(); }
+    if (!$('shop').classList.contains('hidden')) { $('shopGold').textContent = '💰 ' + me.gold; if (Date.now() - lastShopRender > 300) { const k = shopKey(); if (k !== lastShopKey) renderShopList(); } }
   }
   function slotTip(i) {
     if (i === 6) return `<b>감시 와드 (장신구)</b><br>충전 ${me.trinket}/2 ${me.trinket < 2 ? '· ' + me.trinketT + '초 후 충전' : ''}<br><span class="dim">키 4: 커서 위치에 90초 동안 시야를 밝히는 와드 설치</span>`;
@@ -790,8 +791,10 @@
     const consume = (c) => { const idx = have.findIndex((x, i) => x === c && !used.includes(i)); if (idx >= 0) { used.push(idx); cost -= D.ITEMS[c].cost; return; } const sub = D.ITEMS[c]; if (sub.from) sub.from.forEach(consume); };
     if (it.from) it.from.forEach(consume); return Math.max(0, cost);
   }
+  let lastShopKey = '';
+  function shopKey() { return me.items.map(x => x ? x.id + x.n : '-').join() + '|' + shopSel + '|' + shopCat + '|' + $('shopSearch').value + '|' + D.SHOP_ORDER.map(id => costFor(id) > me.gold ? 1 : 0).join(''); }
   function renderShopList() {
-    if (!me) return; lastShopRender = Date.now();
+    if (!me) return; lastShopRender = Date.now(); lastShopKey = shopKey();
     const q = $('shopSearch').value.trim(); const el = $('shopList'); el.innerHTML = '';
     const rec = REC[D.HEROES[me.hero].role] || [];
     const ownedIds = me.items.filter(Boolean).map(x => x.id);
