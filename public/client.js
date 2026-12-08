@@ -246,7 +246,7 @@
     { t: '스킬 사용', b: '<kbd>Q</kbd>를 누르면 범위 표시가 나오고, <b>키를 떼는 순간 커서 방향</b>으로 시전됩니다. 적 미니언이나 적 영웅을 향해 Q를 써보세요.', ok: () => me && me.cds[0] > 0 },
     { t: '적 영웅과 교전', b: '빨간 체력바의 <b>훈련 상대</b>(적 영웅)를 기본 공격과 스킬로 공격해 <b>300 피해</b>를 주세요.<br>⚠ <b>적 포탑</b> 사거리(빨간 원) 안으로는 들어가지 마세요 — 아군 미니언이 맞고 있을 때만 안전합니다.', n: 300, prog: () => tut.f.hitHero || 0, ok: () => (tut.f.hitHero || 0) >= 300 },
     { t: '와드로 시야 확보', b: '풀숲과 강은 안개에 가려 보이지 않습니다. 커서를 풀숲에 두고 <kbd>4</kbd>를 눌러 <b>와드</b>를 설치하세요.', ok: () => tut.f.ward },
-    { t: '귀환', b: '<kbd>B</kbd>를 누르고 <b>8초 동안 움직이지 않으면</b> 우물로 돌아갑니다. 우물에서는 체력과 마나가 빠르게 회복되고 아이템을 살 수 있습니다.', ok: () => me && tut.f.recall && Math.hypot(me.x - D.FOUNTAIN[me.team].x, me.y - D.FOUNTAIN[me.team].y) < D.FOUNTAIN_R },
+    { t: '귀환', b: '먼저 <b>적과 미니언에게서 떨어진 안전한 곳</b>(아군 포탑 뒤)으로 물러나세요. 그다음 <kbd>B</kbd>를 누르고 <b>8초 동안 움직이지 않으면</b> 우물로 돌아갑니다. 공격받거나 움직이면 귀환이 취소되니 다시 B를 누르세요. 우물에서는 체력과 마나가 빠르게 회복되고 아이템을 살 수 있습니다.', ok: () => me && tut.f.recall && Math.hypot(me.x - D.FOUNTAIN[me.team].x, me.y - D.FOUNTAIN[me.team].y) < D.FOUNTAIN_R },
     { t: '튜토리얼 완료! 🎉', b: '게임의 목표는 <b>포탑 → 억제기 → 넥서스</b>를 차례로 부수는 것입니다.<br><kbd>Tab</kbd> 점수판 · <kbd>F1</kbd> 조작법 · <kbd>D</kbd>/<kbd>F</kbd> 소환사 주문 · <kbd>Enter</kbd> 채팅<br>계속 연습하거나 <b>튜토리얼 종료</b>를 눌러 친구들과 실전을 시작하세요!', ok: () => false, last: true },
   ];
   function tutStart(on) {
