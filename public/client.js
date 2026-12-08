@@ -23,6 +23,7 @@
     sock.emit('join', { name, code });
   };
   $('joinBtn').onclick = doJoin;
+  $('tutBtn').onclick = () => { const name = $('nameIn').value.trim() || '수련생'; localStorage.setItem('moba_name', name); sock.emit('tutorial', { name, hero: 'lyra' }); };
   $('nameIn').onkeydown = $('roomIn').onkeydown = (e) => { if (e.key === 'Enter') doJoin(); };
   sock.on('me', (d) => { myPid = d.id; });
   sock.on('connect', () => { const w = $('wakeMsg'); if (w) { w.textContent = '✔ 서버 연결됨'; w.style.color = '#7fe07f'; } });
@@ -106,6 +107,7 @@
     resize(); audio.init();
     if (!localStorage.getItem('moba_help_seen')) { localStorage.setItem('moba_help_seen', '1'); $('help').classList.remove('hidden'); helpAuto = true; setTimeout(() => $('help').classList.add('hidden'), 8000); }
     buildAbilityBar(mine ? mine.hero : 'brakka');
+    tutStart(!!d.tutorial);
   });
   sock.on('s', (s) => {
     const now = performance.now();
@@ -154,7 +156,7 @@
   function handleEvent(ev) {
     const t = performance.now();
     switch (ev.e) {
-      case 'dmg': { const u = unitPos(ev.id); if (!u) break; const mine = me && (ev.src === me.id || ev.id === me.id); if (!mine && !(units.get(ev.id) && units.get(ev.id).k === 'h')) break; floaters.push({ x: u.x + (Math.random() - 0.5) * 30, y: u.y - 60, text: ev.v + (ev.c ? '!' : ''), color: ev.id === me?.id ? '#ff5050' : ev.t === 'magic' ? '#b48cff' : ev.t === 'true' ? '#ffffff' : ev.c ? '#ff9b30' : '#ffd890', t, size: ev.c ? 26 : 18 }); if (ev.src === me?.id) { audio.play('hit'); burst(u.x, u.y - 20, ev.c ? '#ff9b30' : '#fff2c0', ev.c ? 9 : 4, ev.c ? 320 : 180); } break; }
+      case 'dmg': { const u = unitPos(ev.id); if (!u) break; const mine = me && (ev.src === me.id || ev.id === me.id); if (!mine && !(units.get(ev.id) && units.get(ev.id).k === 'h')) break; floaters.push({ x: u.x + (Math.random() - 0.5) * 30, y: u.y - 60, text: ev.v + (ev.c ? '!' : ''), color: ev.id === me?.id ? '#ff5050' : ev.t === 'magic' ? '#b48cff' : ev.t === 'true' ? '#ffffff' : ev.c ? '#ff9b30' : '#ffd890', t, size: ev.c ? 26 : 18 }); if (tut && ev.src === me?.id && units.get(ev.id) && units.get(ev.id).k === 'h') tut.f.hitHero = (tut.f.hitHero || 0) + ev.v; if (ev.src === me?.id) { audio.play('hit'); burst(u.x, u.y - 20, ev.c ? '#ff9b30' : '#fff2c0', ev.c ? 9 : 4, ev.c ? 320 : 180); } break; }
       case 'heal': { const u = unitPos(ev.id); if (u) floaters.push({ x: u.x, y: u.y - 70, text: '+' + ev.v, color: '#6fe36f', t, size: 16 }); break; }
       case 'gold': floaters.push({ x: ev.x, y: ev.y - 40, text: '+' + ev.v + 'G', color: '#f0c850', t, size: 15 }); audio.play('gold'); break;
       case 'lvl': { const u = unitPos(ev.id); if (u) fx.push({ k: 'lvl', x: u.x, y: u.y, t, d: 900, id: ev.id }); if (me && ev.id === me.id) audio.play('lvl'); break; }
@@ -233,7 +235,38 @@
   addEventListener('mouseup', (e) => { if (e.button === 1) dragCam = null; });
   addEventListener('mousemove', (e) => { if (dragCam) { const dpr = cv.width / innerWidth; cam.x = dragCam.cx - (e.clientX - dragCam.x) * dpr / scale; cam.y = dragCam.cy - (e.clientY - dragCam.y) * dpr / scale; } });
 
-  function send(o) { sock.emit('o', o); }
+  // ================= TUTORIAL =================
+  let tut = null;
+  const TUT_STEPS = [
+    { t: '아이템 사기', b: '먼저 장비부터! 아이템은 <b>우물(시작 지점)</b>에서만 살 수 있습니다. <kbd>P</kbd>로 상점을 열고 <b>추천</b> 탭의 <b>다음 추천</b> 아이템을 <b>우클릭</b>(또는 선택 후 구매)하세요.', ok: () => me && me.items.some(Boolean) },
+    { t: '이동하기', b: '<b>마우스 오른쪽 클릭</b>으로 이동합니다. 화면에 표시된 <b>노란 원</b>으로 이동해 보세요.<br>카메라는 <kbd>Space</kbd>로 내 영웅에게 맞추고, <kbd>Y</kbd>로 고정/자유 시점을 바꿉니다.', marker: () => ({ x: 1150, y: 6850, r: 220 }), ok: () => me && Math.hypot(me.x - 1150, me.y - 6850) < 260 },
+    { t: '스킬 배우기', b: '레벨이 오르면 스킬 포인트가 생깁니다. <kbd>Ctrl</kbd>+<kbd>Q</kbd> 또는 스킬 아이콘 위 <b>+</b> 버튼으로 <b>Q 스킬</b>을 배우세요.', ok: () => me && me.ranks[0] > 0 },
+    { t: '라인으로 가기', b: '미드 라인의 <b>아군 포탑 앞</b>(노란 원)으로 이동하세요. <b>미니맵을 우클릭</b>해도 그곳으로 이동합니다.', marker: () => ({ x: 3250, y: 4750, r: 260 }), ok: () => me && Math.hypot(me.x - 3250, me.y - 4750) < 400 },
+    { t: '미니언 막타', b: '미니언은 <b>마지막 일격</b>을 넣어야 골드를 줍니다. 체력이 낮아 <b>흰 테두리</b>가 생긴 적 미니언을 우클릭해서 처치하세요.', n: 4, prog: () => (me.cs || 0) - tut.cs0, ok: () => me && (me.cs || 0) - tut.cs0 >= 4 },
+    { t: '스킬 사용', b: '<kbd>Q</kbd>를 누르면 범위 표시가 나오고, <b>키를 떼는 순간 커서 방향</b>으로 시전됩니다. 적 미니언이나 적 영웅을 향해 Q를 써보세요.', ok: () => me && me.cds[0] > 0 },
+    { t: '적 영웅과 교전', b: '빨간 체력바의 <b>훈련 상대</b>(적 영웅)를 기본 공격과 스킬로 공격해 <b>300 피해</b>를 주세요.<br>⚠ <b>적 포탑</b> 사거리(빨간 원) 안으로는 들어가지 마세요 — 아군 미니언이 맞고 있을 때만 안전합니다.', n: 300, prog: () => tut.f.hitHero || 0, ok: () => (tut.f.hitHero || 0) >= 300 },
+    { t: '와드로 시야 확보', b: '풀숲과 강은 안개에 가려 보이지 않습니다. 커서를 풀숲에 두고 <kbd>4</kbd>를 눌러 <b>와드</b>를 설치하세요.', ok: () => tut.f.ward },
+    { t: '귀환', b: '<kbd>B</kbd>를 누르고 <b>8초 동안 움직이지 않으면</b> 우물로 돌아갑니다. 우물에서는 체력과 마나가 빠르게 회복되고 아이템을 살 수 있습니다.', ok: () => me && tut.f.recall && Math.hypot(me.x - D.FOUNTAIN[me.team].x, me.y - D.FOUNTAIN[me.team].y) < D.FOUNTAIN_R },
+    { t: '튜토리얼 완료! 🎉', b: '게임의 목표는 <b>포탑 → 억제기 → 넥서스</b>를 차례로 부수는 것입니다.<br><kbd>Tab</kbd> 점수판 · <kbd>F1</kbd> 조작법 · <kbd>D</kbd>/<kbd>F</kbd> 소환사 주문 · <kbd>Enter</kbd> 채팅<br>계속 연습하거나 <b>튜토리얼 종료</b>를 눌러 친구들과 실전을 시작하세요!', ok: () => false, last: true },
+  ];
+  function tutStart(on) {
+    if (!on) { tut = null; $('tut').classList.add('hidden'); return; }
+    tut = { i: 0, f: {}, cs0: 0 }; $('tut').classList.remove('hidden'); $('help').classList.add('hidden'); tutShow();
+  }
+  function tutShow() {
+    const st = TUT_STEPS[tut.i]; tut.marker = st.marker ? st.marker() : null; tut.cs0 = me ? me.cs || 0 : 0;
+    $('tutStep').textContent = st.last ? '완료' : `단계 ${tut.i + 1} / ${TUT_STEPS.length - 1}`;
+    $('tutTitle').textContent = st.t; $('tutBody').innerHTML = st.b; $('tutProg').textContent = '';
+    $('tut').classList.toggle('done', !!st.last); $('tutSkip').textContent = st.last ? '로비로 나가기' : '튜토리얼 종료';
+  }
+  function tutTick() {
+    if (!tut || !me) return; const st = TUT_STEPS[tut.i];
+    if (st.prog) $('tutProg').textContent = `진행: ${Math.min(st.n, Math.floor(st.prog()))} / ${st.n}`;
+    if (st.ok()) { tut.i++; audio.play('gold'); tutShow(); }
+  }
+  setInterval(tutTick, 250);
+  $('tutSkip').onclick = () => { tut = null; $('tut').classList.add('hidden'); location.href = location.pathname; };
+  function send(o) { if (tut) { if (o.t === 'ward') tut.f.ward = true; if (o.t === 'recall') tut.f.recall = true; } sock.emit('o', o); }
   function pickUnit(x, y, opts = {}) {
     let best = null, bd = 1e9;
     for (const u of units.values()) {
@@ -622,6 +655,7 @@
     const vw = cv.width / scale, vh = cv.height / scale; const vx0 = cam.x - vw / 2, vy0 = cam.y - vh / 2, vx1 = cam.x + vw / 2, vy1 = cam.y + vh / 2;
     drawTerrain(vx0, vy0, vx1, vy1);
     drawZones(now);
+    if (tut && tut.marker) { const m = tut.marker, k = (now % 1200) / 1200; ctx.strokeStyle = '#ffd860'; ctx.lineWidth = 6; ctx.globalAlpha = 1 - k; ctx.beginPath(); ctx.arc(m.x, m.y, 60 + k * 120, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; ctx.fillStyle = '#ffd86055'; ctx.beginPath(); ctx.arc(m.x, m.y, m.r || 200, 0, 7); ctx.fill(); ctx.fillStyle = '#ffd860'; ctx.font = 'bold 34px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('▼ 여기로', m.x, m.y - 70); }
     // click marker
     if (clickMarker && now - clickMarker.t < 500) { const k = (now - clickMarker.t) / 500; ctx.strokeStyle = clickMarker.atk ? '#ff4040' : '#60ff60'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(clickMarker.x, clickMarker.y, 40 * (1 - k) + 8, 0, 7); ctx.stroke(); }
     // fx under units (warn)
@@ -746,7 +780,7 @@
     const s = me.stats; $('statsPanel').innerHTML = `<div><span>⚔</span>${s.ad}</div><div><span>✦</span>${s.ap}</div><div><span>🛡</span>${s.armor}</div><div><span>🔰</span>${s.mr}</div><div><span>⚡</span>${s.as}</div><div><span>👟</span>${s.ms}</div><div><span>💥</span>${s.crit}%</div><div><span>⏱</span>${s.haste}</div>`;
     $('buffRow').innerHTML = (score && score.drake[myTeam] ? `<span style="color:#ffa050">🐉 비룡의 힘 x${score.drake[myTeam]} (+${score.drake[myTeam] * 5}%)</span>` : '') + (score && score.titan[myTeam] ? `<span style="color:#c890ff">👾 거신 ${score.titan[myTeam]}s</span>` : '') + me.buffs.map(b => `<span style="color:${b[0] === 'azure' ? '#7ab8ff' : '#ff7a6a'}">${b[0] === 'azure' ? '창공' : '진홍'} ${b[1]}s</span>`).join('') + (me.cc ? `<span style="color:#ffd060">${me.cc}</span>` : '');
     const firstBuy = me.inShop && !me.dead && me.items.every(x => !x) && me.gold >= 400;
-    $('buyHint').classList.toggle('hidden', !firstBuy || !$('shop').classList.contains('hidden'));
+    $('buyHint').classList.toggle('hidden', !!tut || !firstBuy || !$('shop').classList.contains('hidden'));
     if (me.pts !== lastPts) { lastPts = me.pts; ptsShownAt = performance.now(); }
     $('ptsHint').classList.toggle('hidden', !$('buyHint').classList.contains('hidden') || !(me.pts > 0) || me.lvl > 3 || performance.now() - ptsShownAt > 6000);
     $('ptsHint').textContent = `스킬 포인트 ${me.pts}개 — Ctrl+Q/W/E/R 또는 + 버튼으로 스킬을 배우세요`;

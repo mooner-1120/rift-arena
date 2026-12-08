@@ -199,6 +199,7 @@ function think(g, h) {
     if (!threat) return;
   }
   shopping(g, h);
+  if (h.passive) { const ff = D.FOUNTAIN[h.team]; if (h.hp < h.maxHp * 0.3) { moveTo(g, h, ff.x, ff.y); return; } if (Math.hypot(h.x - ff.x, h.y - ff.y) < D.FOUNTAIN_R && h.hp < h.maxHp * 0.95) { h.order = null; h.path = []; return; } laning(g, h, h.aiState, 'mid'); return; }
   const f = D.FOUNTAIN[h.team];
   const inBase = Math.hypot(h.x - f.x, h.y - f.y) < D.FOUNTAIN_R;
   if (inBase && (h.hp < h.maxHp * 0.92 || (h.maxMp && h.mp < h.maxMp * 0.7))) { h.order = null; h.path = []; return; }
@@ -338,7 +339,7 @@ function laning(g, h, s, lane) {
     if (lh) { if (h.target !== lh.id) g.order(h, { t: 'attack', id: lh.id }); return; }
     // trade with the enemy laner when healthy and the target is not under its tower
     const foe = g.heroes.filter(e => e.team !== h.team && !e.dead && g.visibleTo(e, h.team) && dist(e, h) < h.range + 220 && !enemyTowerNear(g, h, e.x, e.y, 0)).sort((a, b) => a.hp - b.hp)[0];
-    if (foe && h.hp > h.maxHp * 0.6 && (foe.hp < foe.maxHp * 0.85 || h.hp / h.maxHp > foe.hp / foe.maxHp + 0.15 || ((g.time * 10 | 0) % 70) < 12)) {
+    if (foe && !h.passive && h.hp > h.maxHp * 0.6 && (foe.hp < foe.maxHp * 0.85 || h.hp / h.maxHp > foe.hp / foe.maxHp + 0.15 || ((g.time * 10 | 0) % 70) < 12)) {
       if ((g.time * 10 | 0) % 25 === 0 && (!D.HEROES[h.heroId].base.mp || h.mp > h.maxMp * 0.45)) tryCombo(g, h, foe, s);
       if (dist(h, foe) < h.range + 60 && h.lane !== 'jungle') { if (h.target !== foe.id) g.order(h, { t: 'attack', id: foe.id }); return; }
     }

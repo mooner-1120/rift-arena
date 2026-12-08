@@ -45,7 +45,7 @@ class Game {
   addHero(p) {
     const H = D.HEROES[p.hero];
     const team = p.team; const f = D.FOUNTAIN[team];
-    const u = this.add({ kind: 'hero', team, x: f.x + (Math.random() - 0.5) * 200, y: f.y + (Math.random() - 0.5) * 200, r: 38, heroId: p.hero, name: p.name, pid: p.id, bot: !!p.bot,
+    const u = this.add({ kind: 'hero', team, x: f.x + (Math.random() - 0.5) * 200, y: f.y + (Math.random() - 0.5) * 200, r: 38, heroId: p.hero, name: p.name, pid: p.id, bot: !!p.bot, passive: !!p.passive,
       level: 1, xp: 0, gold: 500, items: [null, null, null, null, null, null], ranks: [0, 0, 0, 0], cds: [0, 0, 0, 0], points: 1,
       spells: p.spells || ['blink', 'heal'], spellCd: [0, 0], smiteCharges: 2, smiteRecharge: 0, trinket: 2, trinketT: 0,
       k: 0, d: 0, a: 0, cs: 0, respawnT: 0, path: [], order: null, recallT: -1, nthCount: 0, asStacks: 0, asStackT: 0, streak: 0, ignite: null,
@@ -134,6 +134,7 @@ class Game {
     if (src && src.kind === 'minion' && this.isStructure(tgt)) a *= 1 + Math.max(0, this.time / 60 - 15) * 0.07;
     if (src && src.kind === 'hero' && this.isStructure(tgt) && this.time > 20 * 60) a *= 1 + Math.min(0.6, (this.time / 60 - 20) * 0.04);
     if (tgt.kind === 'minion' && tgt.titan) a *= 0.7;
+    if (src && src.passive) a *= 0.35;
     if (this.isStructure(tgt) && this.time > 1680) a *= 1 + (this.time - 1680) / 170;
     if (type === 'phys') { let ar = tgt.armor; if (src && src.apen) ar = Math.max(0, ar - src.apen); a *= ar >= 0 ? 100 / (100 + ar) : 2 - 100 / (100 - ar); }
     else if (type === 'magic') { let mr = tgt.mr; if (src && src.mpen) mr = Math.max(0, mr - src.mpen); a *= mr >= 0 ? 100 / (100 + mr) : 2 - 100 / (100 - mr); }
@@ -1150,7 +1151,7 @@ class Game {
       ranks: h.ranks, cds: h.cds.map(c => +c.toFixed(1)), cdMax: D.HEROES[h.heroId].abilities.map((ab, i) => h.ranks[i] ? +this.abilityCd(h, ab, h.ranks[i]).toFixed(1) : 0),
       spells: h.spells, scd: h.spellCd.map(c => Math.ceil(c)), smite: h.smiteCharges, trinket: h.trinket, trinketT: Math.max(0, Math.ceil(h.trinketT - this.time)),
       items: h.items, stats: { ad: st(h.ad), ap: st(h.ap), armor: st(h.armor), mr: st(h.mr), as: +h.as.toFixed(2), ms: st(this.moveSpeed(h)), crit: Math.round(h.crit * 100), haste: st(h.haste), ls: Math.round(h.lifesteal * 100) },
-      dead: h.dead, respawn: h.dead ? Math.ceil(h.respawnT - this.time) : 0, recall: h.recallT, tp: h.tpT, inShop: this.inShop(h),
+      cs: h.cs, dead: h.dead, respawn: h.dead ? Math.ceil(h.respawnT - this.time) : 0, recall: h.recallT, tp: h.tpT, inShop: this.inShop(h),
       buffs: h.buffs.filter(b => b.id === 'azure' || b.id === 'crimson').map(b => [b.id, Math.ceil(b.t - this.time)]),
       x: Math.round(h.x), y: Math.round(h.y), hp: st(h.hp), maxHp: st(h.maxHp), mp: st(h.mp), maxMp: st(h.maxMp), shield: st(h.shields.reduce((s, x) => s + x.amt, 0)),
       cc: h.stunT > 0 || h.airT > 0 ? '기절' : h.rootT > 0 ? '속박' : h.slows.length ? '둔화' : '',

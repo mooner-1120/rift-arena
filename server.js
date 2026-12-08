@@ -51,11 +51,12 @@ function startGame(room) {
       }
     }
   }
+  if (room.tutorial) ps.push({ id: 'tutbot', name: '훈련 상대', team: 1, hero: 'sela', spells: ['heal', 'barrier'], lane: 'mid', bot: true, passive: true });
   const game = new Game(ps, { onEnd: (w) => endGame(room, w), fastStart: process.env.FAST === '1' });
   room.game = game;
   const byPid = new Map(game.heroes.map(h => [h.pid, h]));
   room.byPid = byPid;
-  io.to(room.code).emit('start', { heroes: game.heroes.map(h => ({ id: h.id, pid: h.pid, name: h.name, hero: h.heroId, team: h.team, lane: h.lane, bot: h.bot })) });
+  io.to(room.code).emit('start', { heroes: game.heroes.map(h => ({ id: h.id, pid: h.pid, name: h.name, hero: h.heroId, team: h.team, lane: h.lane, bot: h.bot })), tutorial: !!room.tutorial });
   let n = 0; const dt = 1 / D.TICK;
   room.loop = setInterval(() => {
     try {
@@ -132,6 +133,14 @@ io.on('connection', (sock) => {
       sock.emit('start', { heroes: g.heroes.map(h => ({ id: h.id, pid: h.pid, name: h.name, hero: h.heroId, team: h.team, lane: h.lane, bot: h.bot })) });
     }
   });
+  sock.on('tutorial', ({ name, hero }) => {
+    name = String(name || '소환사').slice(0, 14) || '소환사';
+    const code = 'tut-' + Math.random().toString(36).slice(2, 8);
+    room = getRoom(code); sock.join(code); room.fill = false; room.tutorial = true;
+    me = { id: sock.id, sid: sock.id, name, team: 0, hero: D.HEROES[hero] ? hero : 'lyra', spells: ['blink', 'heal'], lane: 'mid', online: true };
+    room.players.push(me); sock.emit('me', { id: me.id });
+    startGame(room);
+  });
   sock.on('pick', (d) => {
     if (!room || !me || room.game) return;
     if (d.team === 0 || d.team === 1) { if (room.players.filter(x => x.team === d.team && x !== me).length < 5) me.team = d.team; }
@@ -178,7 +187,7 @@ io.on('connection', (sock) => {
     else room.players = room.players.filter(p => p !== me);
     if (!room.players.some(p => p.online) && !(room.spectators || []).length) {
       // everyone left: tear down after a grace period
-      setTimeout(() => { if (!room.players.some(p => p.online)) { if (room.loop) clearInterval(room.loop); rooms.delete(room.code); } }, 60000);
+      setTimeout(() => { if (!room.players.some(p => p.online)) { if (room.loop) clearInterval(room.loop); rooms.delete(room.code); } }, room.tutorial ? 3000 : 60000);
     }
     sendLobby(room);
   });

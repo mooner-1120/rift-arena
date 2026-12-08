@@ -16,6 +16,7 @@
     <input id="nameIn" maxlength="14" placeholder="소환사 이름">
     <input id="roomIn" maxlength="20" placeholder="방 코드 (기본: main)">
     <button id="joinBtn" class="btn gold">입장</button>
+    <button id="tutBtn" class="btn">🎓 튜토리얼 (처음이라면 여기부터)</button>
     <p class="hint">같은 방 코드로 접속한 친구들과 함께 플레이합니다. 빈 자리는 봇이 채웁니다.</p>
   </div>
 </div>
@@ -79,6 +80,7 @@
     <div class="shop-head"><h3>상점</h3><input id="shopSearch" placeholder="검색"><span id="shopGold"></span><button class="btn small" id="shopClose">닫기</button></div>
     <div class="shop-body"><div id="shopCats"></div><div id="shopList"></div><div id="shopDetail"></div></div>
   </div>
+  <div id="tut" class="hidden"><div class="tut-head"><span id="tutStep"></span><button class="btn small" id="tutSkip">튜토리얼 종료</button></div><div id="tutTitle"></div><div id="tutBody"></div><div id="tutProg"></div></div>
   <div id="scoreboard" class="hidden"></div>
   <div id="endScreen" class="hidden"></div>
   <div id="help" class="hidden">
