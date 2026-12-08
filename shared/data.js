@@ -316,7 +316,7 @@
     },
     hael: {
       name: '하엘', title: '서리 창기사', role: '전사', color: '#8fd3ff', glyph: '❄',
-      ranged: false, range: 190, base: { hp: 650, mp: 320, ad: 66, armor: 35, mr: 32, as: 0.64, ms: 340, hpg: 104, mpg: 42, adg: 3.7, armorg: 4.4, mrg: 2, asg: 0.025 },
+      ranged: false, range: 190, base: { hp: 670, mp: 320, ad: 68, armor: 37, mr: 32, as: 0.65, ms: 345, hpg: 108, mpg: 42, adg: 3.7, armorg: 4.4, mrg: 2, asg: 0.025 },
       passive: { name: '서리 갑주', desc: '전투에서 벗어난 지 6초가 지나면 최대 체력 6%의 보호막을 얻습니다.', type: 'oocShield', pct: 0.06 },
       abilities: [
         { key: 'Q', name: '서리 투창', type: 'skillshot', range: 850, speed: 1800, width: 70, cd: [8, 7.5, 7, 6.5, 6], mana: [45, 50, 55, 60, 65], dmg: [70, 110, 150, 190, 230], bad: 0.9, slow: [0.4, 1.5], desc: '얼음 창을 던져 처음 맞은 적에게 피해를 주고 둔화시킵니다.' },
@@ -349,32 +349,32 @@
     },
     borun: {
       name: '보룬', title: '철벽 거인', role: '탱커', color: '#7f8c8d', glyph: '🗿',
-      ranged: false, range: 160, base: { hp: 700, mp: 310, ad: 61, armor: 40, mr: 33, as: 0.6, ms: 330, hpg: 112, mpg: 44, adg: 3.3, armorg: 4.7, mrg: 2.1, asg: 0.02 },
+      ranged: false, range: 160, base: { hp: 680, mp: 310, ad: 58, armor: 38, mr: 33, as: 0.6, ms: 330, hpg: 112, mpg: 44, adg: 3.3, armorg: 4.7, mrg: 2.1, asg: 0.02 },
       passive: { name: '강철 피부', desc: '받는 모든 피해가 6% 감소합니다.', type: 'dmgReduce', pct: 0.06 },
       abilities: [
         { key: 'Q', name: '지진파', type: 'cone', range: 500, angle: 1.2, cd: [9, 8.5, 8, 7.5, 7], mana: [50, 55, 60, 65, 70], dmg: [70, 110, 150, 190, 230], ap: 0.5, magic: true, slow: [0.45, 1.5], desc: '땅을 쳐 전방 부채꼴의 적에게 피해를 주고 둔화시킵니다.' },
         { key: 'W', name: '철벽', type: 'buff_self', cd: [16, 15, 14, 13, 12], mana: [60, 60, 60, 60, 60], dur: 3, shield: [80, 115, 150, 185, 220], shieldHp: 0.07, armor: [20, 25, 30, 35, 40], desc: '몸을 굳혀 큰 보호막과 방어력을 얻습니다.' },
-        { key: 'E', name: '붙잡아 던지기', type: 'fling', target: 'enemy', range: 260, cd: [15, 14, 13, 12, 11], mana: [60, 60, 60, 60, 60], dmg: [60, 90, 120, 150, 180], ap: 0.5, magic: true, stun: 1.0, desc: '가까운 적을 붙잡아 등 뒤로 던지고 기절시킵니다.' },
+        { key: 'E', name: '붙잡아 던지기', type: 'fling', target: 'enemy', range: 260, cd: [16, 15, 14, 13, 12], mana: [60, 60, 60, 60, 60], dmg: [40, 65, 90, 115, 140], ap: 0.35, magic: true, stun: 0.75, desc: '가까운 적을 붙잡아 등 뒤로 던지고 기절시킵니다.' },
         { key: 'R', name: '거인의 일격', type: 'aoe_self', radius: 500, cd: [120, 100, 80], mana: [100, 100, 100], dmg: [150, 250, 350], ap: 0.6, magic: true, knockup: 1.25, desc: '거대한 발로 땅을 굴러 주변 모든 적을 띄워 올립니다.' },
       ],
     },
     sira: {
       name: '시라', title: '달그림자', role: '암살자', color: '#9fa8da', glyph: '🌙',
-      ranged: false, range: 140, base: { hp: 580, mp: 290, ad: 67, armor: 27, mr: 32, as: 0.68, ms: 350, hpg: 94, mpg: 38, adg: 3.7, armorg: 4.1, mrg: 1.5, asg: 0.03 },
+      ranged: false, range: 140, base: { hp: 600, mp: 290, ad: 69, armor: 30, mr: 32, as: 0.68, ms: 350, hpg: 98, mpg: 38, adg: 3.7, armorg: 4.1, mrg: 1.5, asg: 0.03 },
       passive: { name: '초승달', desc: '기본 공격이 대상의 잃은 체력 5%만큼 추가 피해를 줍니다.', type: 'execute', pct: 0.05 },
       abilities: [
         { key: 'Q', name: '달빛 베기', type: 'dash', range: 450, speed: 1600, passHit: true, cd: [8, 7.5, 7, 6.5, 6], mana: [40, 45, 50, 55, 60], dmg: [70, 105, 140, 175, 210], bad: 0.8, desc: '전방으로 질주하며 경로의 모든 적을 벱니다.' },
         { key: 'W', name: '초승 원무', type: 'aoe_self', radius: 300, cd: [10, 9.5, 9, 8.5, 8], mana: [50, 50, 50, 50, 50], dmg: [60, 95, 130, 165, 200], bad: 0.7, slow: [0.35, 1], desc: '원을 그리며 칼을 휘둘러 주변 적에게 피해를 주고 둔화시킵니다.' },
         { key: 'E', name: '그림자 숨기', type: 'buff_self', cd: [20, 18, 16, 14, 12], mana: [60, 60, 60, 60, 60], dur: 2.5, stealth: true, ms: [0.3, 0.35, 0.4, 0.45, 0.5], desc: '그림자에 숨어 은신하고 이동 속도가 증가합니다.' },
-        { key: 'R', name: '만월의 처단', type: 'targeted', target: 'enemy', heroOnly: true, range: 550, blinkTo: true, cd: [100, 80, 60], mana: [100, 100, 100], dmg: [150, 250, 350], bad: 1.0, missingHp: 0.2, desc: '적 영웅에게 순간이동해 잃은 체력에 비례한 큰 피해를 줍니다.' },
+        { key: 'R', name: '만월의 처단', type: 'targeted', target: 'enemy', heroOnly: true, range: 550, blinkTo: true, cd: [100, 80, 60], mana: [100, 100, 100], dmg: [150, 250, 350], bad: 1.0, missingHp: 0.25, resetOnKill: true, desc: '적 영웅에게 순간이동해 잃은 체력에 비례한 큰 피해를 줍니다. 처치 시 재사용 대기시간 초기화.' },
       ],
     },
     teo: {
       name: '테오', title: '종소리 사제', role: '서포터', color: '#ffcc80', glyph: '🔔',
-      ranged: true, range: 525, projSpeed: 1500, base: { hp: 590, mp: 390, ad: 50, armor: 29, mr: 30, as: 0.62, ms: 335, hpg: 98, mpg: 50, adg: 2.7, armorg: 4.4, mrg: 1.5, asg: 0.015 },
+      ranged: true, range: 525, projSpeed: 1500, base: { hp: 620, mp: 400, ad: 52, armor: 32, mr: 30, as: 0.62, ms: 335, hpg: 98, mpg: 50, adg: 2.7, armorg: 4.4, mrg: 1.5, asg: 0.015 },
       passive: { name: '평온의 종', desc: '근처 아군 영웅이 초당 (1 + 레벨×0.4) 체력을 회복합니다.', type: 'auraRegen' },
       abilities: [
-        { key: 'Q', name: '음파', type: 'skillshot', range: 950, speed: 1600, width: 75, cd: [12, 11, 10, 9, 8], mana: [60, 65, 70, 75, 80], dmg: [70, 110, 150, 190, 230], ap: 0.6, magic: true, stun: 1.0, desc: '울려 퍼지는 음파를 날려 처음 맞은 적을 기절시킵니다.' },
+        { key: 'Q', name: '음파', type: 'skillshot', range: 950, speed: 1600, width: 75, cd: [11, 10, 9, 8, 7], mana: [55, 60, 65, 70, 75], dmg: [80, 125, 170, 215, 260], ap: 0.65, magic: true, stun: 1.1, desc: '울려 퍼지는 음파를 날려 처음 맞은 적을 기절시킵니다.' },
         { key: 'W', name: '축복의 종', type: 'targeted', target: 'ally', range: 750, selfOk: true, cd: [11, 10, 9, 8, 7], mana: [70, 75, 80, 85, 90], heal: [60, 90, 120, 150, 180], ap: 0.45, alsoSelf: 0.4, desc: '아군과 자신의 체력을 회복시킵니다.' },
         { key: 'E', name: '정적', type: 'aoe_self', radius: 400, cd: [14, 13, 12, 11, 10], mana: [60, 60, 60, 60, 60], dmg: [40, 65, 90, 115, 140], ap: 0.3, magic: true, slow: [0.5, 2], desc: '종을 울려 주변 적을 크게 둔화시킵니다.' },
         { key: 'R', name: '대성당의 울림', type: 'aoe_ground', range: 800, radius: 450, delay: 0.8, cd: [120, 105, 90], mana: [100, 100, 100], dmg: [150, 225, 300], ap: 0.6, magic: true, stun: 1.25, desc: '거대한 종소리를 울려 지정 지역의 모든 적을 기절시킵니다.' },

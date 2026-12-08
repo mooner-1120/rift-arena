@@ -178,3 +178,7 @@ body.tutmode #killfeed { top: 330px; }
 .hcard { padding: 4px 2px; }
 .hcard .g { font-size: 22px; height: 34px; width: 34px; margin-bottom: 2px; }
 .hcard .n { font-size: 12px; } .hcard .r { font-size: 10px; }
+.lobby-chat { height: 90px; }
+.pick-col h3 { margin: 6px 0 4px; }
+#heroInfo { margin-top: 8px; }
+#tut { width: 330px; padding: 8px 12px; } #tutTitle { font-size: 17px; } #tutBody { font-size: 13px; }
