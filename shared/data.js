@@ -546,6 +546,16 @@
     spirit_plate: { name: '정령의 갑주', cost: 2900, from: ['chain', 'cloak', 'ruby'], stats: { armor: 40, mr: 40, hp: 350, haste: 10 }, icon: '🛡', cat: '방어' },
     guardian_relic: { name: '수호의 성물', cost: 2400, from: ['ruby', 'sapphire', 'cloth'], stats: { hp: 250, mp: 250, armor: 25, haste: 20 }, healShieldPower: 0.15, icon: '🔔', cat: '지원', desc: '치유/보호막 효과 +15%' },
   };
+  Object.assign(D.ITEMS, {
+    rot_blade: { name: '부패의 칼날', cost: 2900, from: ['long_blade', 'dagger', 'long_blade'], stats: { ad: 40, as: 0.25 }, grievous: true, icon: '🦠', cat: '공격', desc: '피해를 준 적 영웅의 회복 효과 -40% (3초)' },
+    rot_orb: { name: '저주의 수정', cost: 2700, from: ['amp_gem', 'ruby', 'amp_gem'], stats: { ap: 60, hp: 200, haste: 10 }, grievous: true, icon: '🧿', cat: '마법', desc: '피해를 준 적 영웅의 회복 효과 -40% (3초)' },
+    swift_blade: { name: '질풍검', cost: 2800, from: ['dagger', 'cloak_agi'], stats: { as: 0.35, crit: 0.25, ms: 25 }, icon: '🌪', cat: '공격' },
+    storm_staff: { name: '폭풍의 지팡이', cost: 2900, from: ['big_rod', 'amp_gem'], stats: { ap: 85, ms: 20, haste: 10 }, icon: '🌩', cat: '마법' },
+    life_bloom: { name: '생명의 꽃', cost: 2800, from: ['ruby', 'cloak', 'ruby'], stats: { hp: 400, mr: 50, haste: 10 }, healAmp: 0.25, icon: '🌸', cat: '방어', desc: '받는 회복/보호막 효과 +25%' },
+    ember_plate: { name: '잿불 갑주', cost: 2700, from: ['chain', 'ruby', 'ruby'], stats: { hp: 450, armor: 40 }, burnAura: true, icon: '🔥', cat: '방어', desc: '주변 적에게 매초 15 + 최대 체력 1% 마법 피해' },
+    stasis_watch: { name: '정지의 시계', cost: 3000, from: ['big_rod', 'chain'], stats: { ap: 75, armor: 40 }, active: 'stasis', cd: 120, icon: '⌛', cat: '마법', desc: '사용(1~6 키): 2.5초 동안 무적 상태가 되지만 행동할 수 없음. 재사용 120초' },
+    free_scarf: { name: '해방의 스카프', cost: 3000, from: ['long_blade', 'cloak', 'long_blade'], stats: { ad: 45, mr: 35 }, active: 'cleanse', cd: 90, icon: '🧣', cat: '공격', desc: '사용(1~6 키): 모든 군중 제어 해제. 재사용 90초' },
+  });
   D.SHOP_ORDER = Object.keys(D.ITEMS);
 
   // ---------------- XP / gold ----------------

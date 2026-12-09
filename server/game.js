@@ -103,10 +103,11 @@ class Game {
     if (ms > 490) ms = 490 + (ms - 490) * 0.5;
     return Math.max(110, ms);
   }
-  canAct(u) { return !u.dead && u.stunT <= 0 && u.airT <= 0 && !u.disp; }
+  canAct(u) { return !u.dead && !(u.stasisT > this.time) && u.stunT <= 0 && u.airT <= 0 && !u.disp; }
   canMove(u) { return this.canAct(u) && u.rootT <= 0; }
   isEnemy(a, b) { return a.team !== b.team; }
   invulnerable(u) {
+    if (u.stasisT > this.time) return true;
     if (u.kind === 'tower') {
       if (u.tier === 1) return false;
       if (u.tier === 4) return ![...this.units.values()].some(x => x.kind === 'inhib' && x.team === u.team && x.dead);
@@ -163,6 +164,7 @@ class Game {
       if (src.kind === 'hero') { tgt.dmgBy[src.id] = this.time; if (tgt.kind === 'hero') { src.lastHeroCombat = this.time; } }
       if (tgt.kind === 'hero' && src.kind === 'hero') tgt.lastHeroCombat = this.time;
       if (heroFight) this.runeHit(src, tgt, dealt);
+      if (src.kind === 'hero' && tgt.kind === 'hero' && this.hasItemFlag(src, 'grievous')) tgt.grievT = this.time + 3;
       // break stealth / recall
       if (src.kind === 'hero') { src.buffs = src.buffs.filter(b => !b.stealth); }
       if (tgt.recallT >= 0) { tgt.recallT = -1; }
@@ -186,7 +188,8 @@ class Game {
   }
   heal(u, amt, show = true, src) {
     if (u.dead) return;
-    if (u.ignite && u.ignite.t > this.time) amt *= 0.6;
+    if ((u.ignite && u.ignite.t > this.time) || u.grievT > this.time) amt *= 0.6;
+    if (u.kind === 'hero' && this.hasItemFlag(u, 'healAmp')) amt *= 1.25;
     if (src && src.kind === 'hero' && this.hasItemFlag(src, 'healShieldPower')) amt *= 1.15;
     const before = u.hp; u.hp = Math.min(u.maxHp, u.hp + amt);
     if (show && u.hp - before > 5) this.events.push({ e: 'heal', id: u.id, v: Math.round(u.hp - before) });
@@ -198,7 +201,7 @@ class Game {
     if (src.rune === 'gale' && t >= r.galeCd) { r.galeCd = t + 8; this.addBuff(src, { id: 'gale', t: t + 2, ms: 0.2 }); }
     if (tgt.rune === 'bulwark' && !tgt.dead && tgt.hp > 0 && tgt.hp < tgt.maxHp * 0.4 && t >= tgt.rn.cd) { tgt.rn.cd = t + 45; this.shield(tgt, 60 + tgt.level * 20 + tgt.maxHp * 0.08, 3); this.events.push({ e: 'fx', k: 'ring', x: tgt.x, y: tgt.y, r: 80, c: '#ffd060' }); }
   }
-  shield(u, amt, dur, src) { if (src && src.kind === 'hero' && this.hasItemFlag(src, 'healShieldPower')) amt *= 1.15; u.shields.push({ amt, t: this.time + dur }); }
+  shield(u, amt, dur, src) { if (src && src.kind === 'hero' && this.hasItemFlag(src, 'healShieldPower')) amt *= 1.15; if (u.kind === 'hero' && this.hasItemFlag(u, 'healAmp')) amt *= 1.25; u.shields.push({ amt, t: this.time + dur }); }
 
   giveGold(h, g, show, at) { if (h.bot) g *= this.botMul[1]; h.gold += g; h.totalGold += g; if (show) this.events.push({ e: 'gold', pid: h.id, v: Math.round(g), x: at ? at.x : h.x, y: at ? at.y : h.y }); }
   giveXp(h, xp) {
@@ -398,6 +401,13 @@ class Game {
   }
   useItem(h, slot, x, y) {
     const it = h.items[slot]; if (!it || h.dead) return;
+    const ID = D.ITEMS[it.id];
+    if (ID.active) {
+      if ((it.cdT || 0) > this.time) return;
+      if (ID.active === 'stasis') { if (h.dead) return; h.stasisT = this.time + 2.5; h.path = []; h.order = null; h.target = null; h.recallT = -1; this.events.push({ e: 'fx', k: 'ring', x: h.x, y: h.y, r: 70, c: '#ffd860' }); }
+      if (ID.active === 'cleanse') { h.stunT = 0; h.rootT = 0; h.slows = []; h.tauntT = 0; if (h.airT > 0) h.airT = 0; this.events.push({ e: 'fx', k: 'ring', x: h.x, y: h.y, r: 60, c: '#ffffff' }); }
+      it.cdT = this.time + ID.cd; it.cd = ID.cd; return;
+    }
     if (it.id === 'potion') { h.potions.push({ t: this.time + 15, rate: 10 }); it.n--; }
     else if (it.id === 'ward') { if (this.placeWard(h, x, y, true)) it.n--; }
     if (it.n <= 0) h.items[slot] = null;
@@ -845,6 +855,7 @@ class Game {
     const ef = D.FOUNTAIN[1 - h.team]; if (Math.hypot(h.x - ef.x, h.y - ef.y) < D.FOUNTAIN_R + 40) this.damage(null, h, 1500 * dt, 'true');
     if (h.dead) return;
     // passive: ooc shield
+    if (this.hasItemFlag(h, 'burnAura') && (this.tickN % 15) === 0) for (const e of this.enemiesInRadius(h, h.x, h.y, 350)) this.damage(h, e, (15 + h.maxHp * 0.01) * (e.kind === 'minion' || e.kind === 'monster' ? 1.5 : 1) * 0.5, 'magic', { aura: true });
     if (H.passive.type === 'oocShield' && this.time - h.lastCombat > 6 && !h.shields.some(s => s.ooc)) h.shields.push({ amt: h.maxHp * H.passive.pct, t: 1e9, ooc: true });
     if (H.passive.type === 'asStack' && h.asStacks && this.time > h.asStackT) { h.asStacks = 0; this.recalc(h); }
     // recall
@@ -1184,7 +1195,7 @@ class Game {
       id: h.id, hero: h.heroId, team: h.team, gold: Math.floor(h.gold), lvl: h.level, xp: Math.round(h.xp), xpNext: D.XP_TABLE[h.level] || 0, xpPrev: D.XP_TABLE[h.level - 1] || 0, pts: h.points,
       ranks: h.ranks, cds: h.cds.map(c => +c.toFixed(1)), cdMax: D.HEROES[h.heroId].abilities.map((ab, i) => h.ranks[i] ? +this.abilityCd(h, ab, h.ranks[i]).toFixed(1) : 0),
       spells: h.spells, scd: h.spellCd.map(c => Math.ceil(c)), smite: h.smiteCharges, trinket: h.trinket, trinketT: Math.max(0, Math.ceil(h.trinketT - this.time)),
-      items: h.items, undo: (h.undo || []).length, stats: { ad: st(h.ad), ap: st(h.ap), armor: st(h.armor), mr: st(h.mr), as: +h.as.toFixed(2), ms: st(this.moveSpeed(h)), crit: Math.round(h.crit * 100), haste: st(h.haste), ls: Math.round(h.lifesteal * 100) },
+      items: h.items.map(x => x && x.cdT > this.time ? { ...x, cdl: Math.ceil(x.cdT - this.time) } : x), undo: (h.undo || []).length, stats: { ad: st(h.ad), ap: st(h.ap), armor: st(h.armor), mr: st(h.mr), as: +h.as.toFixed(2), ms: st(this.moveSpeed(h)), crit: Math.round(h.crit * 100), haste: st(h.haste), ls: Math.round(h.lifesteal * 100) },
       cs: h.cs, dead: h.dead, respawn: h.dead ? Math.ceil(h.respawnT - this.time) : 0, recall: h.recallT, tp: h.tpT, inShop: this.inShop(h),
       buffs: h.buffs.filter(b => b.id === 'azure' || b.id === 'crimson').map(b => [b.id, Math.ceil(b.t - this.time)]),
       x: Math.round(h.x), y: Math.round(h.y), hp: st(h.hp), maxHp: st(h.maxHp), mp: st(h.mp), maxMp: st(h.maxMp), shield: st(h.shields.reduce((s, x) => s + x.amt, 0)),

@@ -23,8 +23,8 @@ function shopping(g, h) {
   if (!list) {
     list = (h.lane === 'jungle' ? BUILDS['정글러'] : (BUILDS[role] || BUILDS['전사'])).slice();
     // vary core order / swap a late item per hero so builds differ
-    const ALT = { '메이지': ['frost_orb', 'hourglass', 'void_staff', 'mana_tome'], '원거리 딜러': ['reaper', 'blood_blade', 'rapid_bow', 'warden_cloak'], '탱커': ['spirit_plate', 'warden_cloak', 'thorn_mail', 'guardian_relic'], '서포터': ['hourglass', 'spirit_plate', 'titan_heart', 'warden_cloak'], '전사': ['titan_heart', 'thorn_mail', 'blood_blade', 'warden_cloak'], '암살자': ['reaper', 'war_axe', 'warden_cloak', 'blood_blade'] }[role];
-    if (ALT) { const core = list.slice(0, 4), late = list.slice(4); late.sort(() => Math.random() - 0.5); list = core.concat(late); }
+    const ALT = { '메이지': ['frost_orb', 'hourglass', 'void_staff', 'mana_tome', 'storm_staff', 'rot_orb', 'stasis_watch'], '원거리 딜러': ['reaper', 'blood_blade', 'rapid_bow', 'warden_cloak', 'swift_blade', 'rot_blade'], '탱커': ['spirit_plate', 'warden_cloak', 'thorn_mail', 'guardian_relic', 'ember_plate', 'life_bloom'], '서포터': ['hourglass', 'spirit_plate', 'titan_heart', 'warden_cloak', 'life_bloom'], '전사': ['titan_heart', 'thorn_mail', 'blood_blade', 'warden_cloak', 'ember_plate', 'rot_blade', 'free_scarf'], '암살자': ['reaper', 'war_axe', 'warden_cloak', 'blood_blade', 'rot_blade', 'free_scarf'] }[role];
+    if (ALT) { const core = list.slice(0, 4), late = list.slice(4); late.sort(() => Math.random() - 0.5); const alts = ALT.filter(x => D.ITEMS[x] && !list.includes(x)).sort(() => Math.random() - 0.5); for (let i = 0; i < 2 && alts.length; i++) late[late.length - 1 - i] = alts.shift(); list = core.concat(late); }
     h.aiState.build = list;
   }
   const starter = list[0];
@@ -200,6 +200,7 @@ function think(g, h) {
     if (dist(h, mid) < 2500) g.placeWard(h, h.x + (mid.x - h.x) * 0.3, h.y + (mid.y - h.y) * 0.3);
   }
   // potion
+  { const ai = h.items.findIndex(i => i && D.ITEMS[i.id].active && !(i.cdT > g.time)); if (ai >= 0) { const act = D.ITEMS[h.items[ai].id].active; if (act === 'stasis' && h.hp < h.maxHp * 0.25 && g.time - h.lastHeroCombat < 1.5) g.useItem(h, ai); if (act === 'cleanse' && (h.stunT > 0.6 || h.rootT > 0.6) && g.time - h.lastHeroCombat < 2) g.useItem(h, ai); } }
   if (h.hp < h.maxHp * 0.55 && !h.potions.length) { const idx = h.items.findIndex(i => i && i.id === 'potion'); if (idx >= 0) g.useItem(h, idx); }
 
   s.seen = s.seen || {};

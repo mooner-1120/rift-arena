@@ -803,7 +803,7 @@
     // items
     const it = $('items'); if (!it.children.length) { for (let i = 0; i < 7; i++) { const s = document.createElement('div'); s.className = 'slot'; s.id = 'slot' + i; s.onmouseenter = () => showTip(() => slotTip(i), s); s.onmouseleave = hideTip; s.oncontextmenu = (e) => { e.preventDefault(); if (i < 6) send({ t: 'sell', slot: i }); }; s.onclick = () => { if (i < 6) send({ t: 'use', slot: i, x: mouse.wx, y: mouse.wy }); }; it.appendChild(s); } }
     const keys = ['1', '2', '3', '5', '6', '7', '4'];
-    for (let i = 0; i < 6; i++) { const s = $('slot' + i); const x = me.items[i]; s.className = 'slot' + (x ? ' tier-' + tierOf(x.id) : ''); s.innerHTML = (x ? D.ITEMS[x.id].icon + (D.ITEMS[x.id].consumable ? `<span class="n">${x.n}</span>` : '') : '') + `<span class="k">${keys[i]}</span>`; }
+    for (let i = 0; i < 6; i++) { const s = $('slot' + i); const x = me.items[i]; s.className = 'slot' + (x ? ' tier-' + tierOf(x.id) : ''); s.innerHTML = (x ? D.ITEMS[x.id].icon + (D.ITEMS[x.id].consumable ? `<span class="n">${x.n}</span>` : '') + (x.cdl ? `<span class="icd">${x.cdl}</span>` : '') : '') + `<span class="k">${keys[i]}</span>`; }
     $('slot6').innerHTML = `👁<span class="n">${me.trinket}</span><span class="k">4</span>`; $('slot6').classList.add('trinket'); $('slot6').style.opacity = me.trinket ? 1 : 0.5;
     $('gold').textContent = '💰 ' + me.gold;
     const s = me.stats; $('statsPanel').innerHTML = `<div><span>⚔</span>${s.ad}</div><div><span>✦</span>${s.ap}</div><div><span>🛡</span>${s.armor}</div><div><span>🔰</span>${s.mr}</div><div><span>⚡</span>${s.as}</div><div><span>👟</span>${s.ms}</div><div><span>💥</span>${s.crit}%</div><div><span>⏱</span>${s.haste}</div>`;

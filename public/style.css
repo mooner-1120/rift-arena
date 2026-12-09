@@ -192,3 +192,4 @@ body.tutmode #killfeed { top: 330px; }
   .chip { padding: 4px 8px; font-size: 12px; }
   .start-row { margin: 8px 0; padding: 4px 0; }
 }
+.slot .icd { position: absolute; inset: 0; background: #000a; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; }
