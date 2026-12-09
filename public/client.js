@@ -66,6 +66,8 @@
       const c = document.createElement('div'); const on = myLobby && myLobby.spells.includes(s); c.className = 'chip' + (on ? ' sel' : ''); c.textContent = SPELL_ICON[s] + ' ' + D.SPELLS[s].name; c.title = D.SPELLS[s].desc;
       c.onclick = () => { if (!myLobby || on) return; sock.emit('pick', { spells: [myLobby.spells[1], s] }); }; sg.appendChild(c);
     }
+    const rg = $('runeGrid'); rg.innerHTML = '';
+    for (const k in D.RUNES) { const R = D.RUNES[k]; const c = document.createElement('div'); c.className = 'chip' + (myLobby && myLobby.rune === k ? ' sel' : ''); c.textContent = R.icon + ' ' + R.name; c.title = R.desc; c.onclick = () => sock.emit('pick', { rune: k }); rg.appendChild(c); }
     const host = lobby.players[0] && lobby.players[0].id === myPid;
     $('startBtn').disabled = !host || lobby.inGame; $('startBtn').textContent = host ? '게임 시작' : '방장이 시작을 기다리는 중';
     $('fillChk').checked = lobby.fill; $('fillChk').disabled = !host; $('diffSel').value = lobby.diff || 'normal'; $('diffSel').disabled = !host;
@@ -208,7 +210,9 @@
   const cv = $('cv'), ctx = cv.getContext('2d');
   const cam = { x: 1000, y: 7000 }; let camLock = true; let scale = 1;
   const mouse = { x: 0, y: 0, wx: 0, wy: 0, in: true };
-  function resize() { const dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; scale = (innerHeight / 1150) * dpr; }
+  function resize() { const dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; scale = (innerHeight / (1150 * zoom)) * dpr; }
+  let zoom = +(localStorage.getItem('zoom') || 1.15);
+  addEventListener('wheel', (e) => { if (e.target !== cv) return; zoom = Math.max(0.9, Math.min(1.45, zoom + (e.deltaY > 0 ? 0.05 : -0.05))); localStorage.setItem('zoom', zoom); resize(); }, { passive: true });
   addEventListener('resize', resize); resize();
   const toWorld = (sx, sy) => { const dpr = cv.width / innerWidth; return { x: cam.x + (sx * dpr - cv.width / 2) / scale, y: cam.y + (sy * dpr - cv.height / 2) / scale }; };
   cv.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });

@@ -86,6 +86,12 @@
     '메이지': ['starter_ring', 'boots', 'mana_tome', 'boots_mage', 'arch_crown', 'void_staff', 'hourglass', 'frost_orb'],
     '서포터': ['starter_shield', 'boots', 'guardian_relic', 'boots_wise', 'spirit_plate', 'hourglass', 'titan_heart', 'warden_cloak'],
   };
+  D.RUNES = {
+    burst: { name: '삼연격', icon: '⚡', desc: '3초 안에 같은 적 영웅을 3번 맞히면 추가 피해 (40 + 레벨×12 + 추가 공격력 30% + 주문력 20%). 재사용 20초' },
+    march: { name: '전진의 맹세', icon: '⚔', desc: '적 영웅에게 피해를 줄 때마다 중첩(최대 6, 5초): 중첩당 피해 +2%. 최대 중첩 시 준 피해의 8% 회복' },
+    bulwark: { name: '불굴의 방벽', icon: '🛡', desc: '적 영웅에게 맞아 체력이 40% 아래로 떨어지면 3초간 보호막 (60 + 레벨×20 + 최대 체력 8%). 재사용 45초' },
+    gale: { name: '질풍', icon: '💨', desc: '이동 속도 +4%, 스킬 가속 +8. 적 영웅에게 피해를 주면 2초간 이동 속도 +20% (재사용 8초)' },
+  };
   D.DRAKES = ['fire', 'ocean', 'wind', 'earth'];
   D.DRAKE_INFO = { fire: ['화염', '#ff6a30', '공격력/주문력 +5%', '영혼: 공격력/주문력 +15%'], ocean: ['바다', '#40b0ff', '최대 체력 +5%', '영혼: 기본 공격 흡혈 +10%'], wind: ['바람', '#b0f0e0', '이동 속도 +3%', '영혼: 이동 속도 +8%, 스킬 가속 15'], earth: ['대지', '#c09050', '방어력/마법 저항력 +6', '영혼: 방어력/마법 저항력 +25'] };
   D.CAMPS.push({ id: 'dragon', x: D.PITS.dragon.x, y: D.PITS.dragon.y, kind: 'drake', side: -1 });

@@ -182,3 +182,13 @@ body.tutmode #killfeed { top: 330px; }
 .pick-col h3 { margin: 6px 0 4px; }
 #heroInfo { margin-top: 8px; }
 #tut { width: 330px; padding: 8px 12px; } #tutTitle { font-size: 17px; } #tutBody { font-size: 13px; }
+
+.sr-row { display: flex; gap: 14px; align-items: flex-start; } .sr-row > div:first-child { flex: 1.25; } .sr-row > div:last-child { flex: 1; }
+#runeGrid { display: flex; flex-wrap: wrap; gap: 6px; }
+@media (max-height: 820px) {
+  #heroGrid { grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); }
+  .hcard .g { font-size: 18px; height: 28px; width: 28px; }
+  .hcard .r { display: none; }
+  .chip { padding: 4px 8px; font-size: 12px; }
+  .start-row { margin: 8px 0; padding: 4px 0; }
+}

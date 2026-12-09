@@ -23,12 +23,12 @@ function getRoom(code) {
   return rooms.get(code);
 }
 function lobbyState(room) {
-  return { code: room.code, inGame: !!room.game, fill: room.fill, diff: room.diff, players: room.players.map(p => ({ id: p.id, name: p.name, team: p.team, hero: p.hero, spells: p.spells, lane: p.lane, host: p.id === room.players[0]?.id, online: p.online })) };
+  return { code: room.code, inGame: !!room.game, fill: room.fill, diff: room.diff, players: room.players.map(p => ({ id: p.id, name: p.name, team: p.team, hero: p.hero, spells: p.spells, lane: p.lane, rune: p.rune || 'march', host: p.id === room.players[0]?.id, online: p.online })) };
 }
 function sendLobby(room) { io.to(room.code).emit('lobby', lobbyState(room)); }
 
 function startGame(room) {
-  const ps = room.players.map(p => ({ id: p.id, name: p.name, team: p.team, hero: p.hero || null, spells: p.spells, lane: p.lane, bot: false }));
+  const ps = room.players.map(p => ({ id: p.id, name: p.name, team: p.team, hero: p.hero || null, spells: p.spells, lane: p.lane, rune: p.rune, bot: false }));
   // assign heroes and lanes
   for (const team of [0, 1]) {
     const mine = ps.filter(p => p.team === team);
@@ -46,7 +46,8 @@ function startGame(room) {
         const hero = pref.find(h => !used.has(h)) || avail[Math.floor(Math.random() * avail.length)];
         used.add(hero);
         const spells = lane === 'jungle' ? ['blink', 'smite'] : lane === 'support' ? ['blink', 'heal'] : lane === 'top' ? ['blink', 'teleport'] : lane === 'bot' ? ['blink', 'heal'] : ['blink', 'burn'];
-        ps.push({ id: 'bot' + team + n, name: BOT_NAMES[bi++ % 10], team, hero, spells, lane, bot: true });
+        const rune = { '탱커': 'bulwark', '서포터': 'bulwark', '암살자': 'burst', '메이지': 'burst', '정글러': 'gale' }[D.HEROES[hero].role] || 'march';
+        ps.push({ id: 'bot' + team + n, name: BOT_NAMES[bi++ % 10], team, hero, spells, lane, rune, bot: true });
         n++;
       }
     }
@@ -147,6 +148,7 @@ io.on('connection', (sock) => {
     if (d.hero === null || D.HEROES[d.hero]) { if (!d.hero || !room.players.some(x => x !== me && x.team === me.team && x.hero === d.hero)) me.hero = d.hero; }
     if (Array.isArray(d.spells) && d.spells.length === 2 && d.spells.every(s => D.SPELLS[s]) && d.spells[0] !== d.spells[1]) me.spells = d.spells;
     if (d.lane === null || ROLES.includes(d.lane)) me.lane = d.lane;
+    if (D.RUNES[d.rune]) me.rune = d.rune;
     // team change may conflict hero
     if (me.hero && room.players.some(x => x !== me && x.team === me.team && x.hero === me.hero)) me.hero = null;
     sendLobby(room);

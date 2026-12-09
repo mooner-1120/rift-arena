@@ -46,7 +46,7 @@ class Game {
   addHero(p) {
     const H = D.HEROES[p.hero];
     const team = p.team; const f = D.FOUNTAIN[team];
-    const u = this.add({ kind: 'hero', team, x: f.x + (Math.random() - 0.5) * 200, y: f.y + (Math.random() - 0.5) * 200, r: 38, heroId: p.hero, name: p.name, pid: p.id, bot: !!p.bot, passive: !!p.passive,
+    const u = this.add({ kind: 'hero', team, x: f.x + (Math.random() - 0.5) * 200, y: f.y + (Math.random() - 0.5) * 200, r: 38, heroId: p.hero, name: p.name, pid: p.id, bot: !!p.bot, passive: !!p.passive, rune: D.RUNES[p.rune] ? p.rune : 'march', rn: { hits: [], cd: 0, n: 0, nt: 0, galeCd: 0 },
       level: 1, xp: 0, gold: 500, items: [null, null, null, null, null, null], ranks: [0, 0, 0, 0], cds: [0, 0, 0, 0], points: 1,
       spells: p.spells || ['blink', 'heal'], spellCd: [0, 0], smiteCharges: 2, smiteRecharge: 0, trinket: 2, trinketT: 0,
       k: 0, d: 0, a: 0, cs: 0, respawnT: 0, path: [], order: null, recallT: -1, nthCount: 0, asStacks: 0, asStackT: 0, streak: 0, ignite: null,
@@ -77,6 +77,7 @@ class Game {
     let haste = this.itemStat(u, 'haste') + (H.passive.haste || 0);
     let mpen = this.itemStat(u, 'mpen'), apen = this.itemStat(u, 'apen');
     if (H.passive.type === 'oocShield') { armor += 10; }
+    if (u.rune === 'gale') { msPct += 0.04; haste += 8; }
     if (H.passive.type === 'asStack') asBonus += u.asStacks * H.passive.pct;
     if (this.hasItemFlag(u, 'apMult')) ap *= 1.3;
     const tb = this.teamBuffs[u.team];
@@ -148,6 +149,8 @@ class Game {
     for (const bf of tgt.buffs) if (bf.dr) a *= (1 - bf.dr);
     if (tgt.markT > this.time && src && src.team === tgt.markTeam) a *= 1 + tgt.markPct;
     if (tgt.kind === 'hero' && D.HEROES[tgt.heroId].passive.type === 'dmgReduce') a *= 1 - D.HEROES[tgt.heroId].passive.pct;
+    const heroFight = src && src.kind === 'hero' && tgt.kind === 'hero' && !opt.rune;
+    if (heroFight && src.rune === 'march') { const r = src.rn; if (this.time > r.nt) r.n = 0; r.n = Math.min(6, r.n + 1); r.nt = this.time + 5; a *= 1 + r.n * 0.02; }
     let dealt = a;
     // shields
     for (const s of tgt.shields) { if (a <= 0) break; const take = Math.min(s.amt, a); s.amt -= take; a -= take; }
@@ -159,6 +162,7 @@ class Game {
       tgt.lastHitBy = src.id;
       if (src.kind === 'hero') { tgt.dmgBy[src.id] = this.time; if (tgt.kind === 'hero') { src.lastHeroCombat = this.time; } }
       if (tgt.kind === 'hero' && src.kind === 'hero') tgt.lastHeroCombat = this.time;
+      if (heroFight) this.runeHit(src, tgt, dealt);
       // break stealth / recall
       if (src.kind === 'hero') { src.buffs = src.buffs.filter(b => !b.stealth); }
       if (tgt.recallT >= 0) { tgt.recallT = -1; }
@@ -187,6 +191,13 @@ class Game {
     const before = u.hp; u.hp = Math.min(u.maxHp, u.hp + amt);
     if (show && u.hp - before > 5) this.events.push({ e: 'heal', id: u.id, v: Math.round(u.hp - before) });
   }
+  runeHit(src, tgt, dealt) {
+    const r = src.rn, t = this.time;
+    if (src.rune === 'burst' && t >= r.cd && tgt.hp > 0) { r.hits = r.hits.filter(x => x.id === tgt.id && t - x.t < 3); r.hits.push({ id: tgt.id, t }); if (r.hits.length >= 3) { r.hits = []; r.cd = t + 20; const bonusAd = src.ad - src.baseAd; const dmg = 40 + src.level * 12 + bonusAd * 0.3 + src.ap * 0.2; this.damage(src, tgt, dmg, bonusAd > src.ap ? 'phys' : 'magic', { rune: true }); this.events.push({ e: 'fx', k: 'blast', x: tgt.x, y: tgt.y, r: 90, c: '#ff4060' }); } }
+    if (src.rune === 'march' && r.n >= 6 && !src.dead) this.heal(src, dealt * 0.08, false);
+    if (src.rune === 'gale' && t >= r.galeCd) { r.galeCd = t + 8; this.addBuff(src, { id: 'gale', t: t + 2, ms: 0.2 }); }
+    if (tgt.rune === 'bulwark' && !tgt.dead && tgt.hp > 0 && tgt.hp < tgt.maxHp * 0.4 && t >= tgt.rn.cd) { tgt.rn.cd = t + 45; this.shield(tgt, 60 + tgt.level * 20 + tgt.maxHp * 0.08, 3); this.events.push({ e: 'fx', k: 'ring', x: tgt.x, y: tgt.y, r: 80, c: '#ffd060' }); }
+  }
   shield(u, amt, dur, src) { if (src && src.kind === 'hero' && this.hasItemFlag(src, 'healShieldPower')) amt *= 1.15; u.shields.push({ amt, t: this.time + dur }); }
 
   giveGold(h, g, show, at) { if (h.bot) g *= this.botMul[1]; h.gold += g; h.totalGold += g; if (show) this.events.push({ e: 'gold', pid: h.id, v: Math.round(g), x: at ? at.x : h.x, y: at ? at.y : h.y }); }
@@ -214,7 +225,7 @@ class Game {
       // assists from allies who buffed? skip
       const first = this.kills[0] + this.kills[1] === 0;
       const gd = this.teamGold(u.team) - this.teamGold(enemyTeam); // victim team lead
-      const comeback = gd > 2000 ? Math.min(400, (gd - 2000) * 0.05) : 0;
+      const comeback = gd > 1200 ? Math.min(600, (gd - 1200) * 0.08) : 0;
       const bounty = Math.round(Math.min(700, 300 + Math.max(0, u.killStreakBounty || 0)) + comeback);
       if (comeback > 0 || (u.killStreakBounty || 0) >= 200) this.events.push({ e: 'shutdown', team: enemyTeam, v: bounty, vn: u.name });
       if (kHero) {
