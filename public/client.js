@@ -163,7 +163,7 @@
       case 'heal': { const u = unitPos(ev.id); if (u) floaters.push({ x: u.x, y: u.y - 70, text: '+' + ev.v, color: '#6fe36f', t, size: 16 }); break; }
       case 'gold': floaters.push({ x: ev.x, y: ev.y - 40, text: '+' + ev.v + 'G', color: '#f0c850', t, size: 15 }); audio.play('gold'); break;
       case 'lvl': { const u = unitPos(ev.id); if (u) fx.push({ k: 'lvl', x: u.x, y: u.y, t, d: 900, id: ev.id }); if (me && ev.id === me.id) audio.play('lvl'); break; }
-      case 'kill': {
+      case 'kill': { { const vu = units.get(ev.v); if (vu) { burst(vu.x, vu.y, '#ffffff', 30, 420); burst(vu.x, vu.y, D.HEROES[ev.vh] ? D.HEROES[ev.vh].color : '#f44', 24, 260); fx.push({ k: 'blast', x: vu.x, y: vu.y, r: 140, c: '#ff5050', t, d: 650 }); } }
         const kh = ev.kh ? D.HEROES[ev.kh] : null; const vh = D.HEROES[ev.vh];
         const d = document.createElement('div'); d.className = 'kf ' + (ev.team === 0 ? 'b' : 'r');
         d.innerHTML = `${kh ? kh.glyph + ' ' + esc(ev.kn) : esc(ev.kn)} <span style="color:#c8aa6e">⚔</span> ${vh.glyph} ${esc(ev.vn)}${ev.a && ev.a.length ? ' <span class="dim" style="font-size:11px">+' + ev.a.map(h => D.HEROES[h].glyph).join('') + '</span>' : ''}`;
@@ -188,7 +188,7 @@
       case 'awaken': announce('전장 각성!', '모든 라인에 강화 미니언이 출현합니다. 30분부터 구조물이 점점 약해집니다', true); break;
       case 'spawn': announce(ev.k === 'drake' ? `${(D.DRAKE_INFO[ev.dk] || ['원소'])[0]} 비룡이 출현했습니다` : '심연의 거신이 출현했습니다', '', true); break;
       case 'end': break;
-      case 'respawn': break;
+      case 'respawn': { const u = units.get(ev.id); if (u) { burst(u.x, u.y, '#9fe0ff', 24, 300); fx.push({ k: 'ring', x: u.x, y: u.y, r: 160, c: '#9fe0ff', t, d: 600 }); } break; }
       case 'buff': if (me && ev.id === me.id) announce(ev.b === 'azure' ? '창공의 가호 획득' : '진홍의 가호 획득', ev.b === 'azure' ? '스킬 가속 +20, 마나 재생 증가' : '기본 공격이 불태우고 둔화시킴', true); break;
       case 'cast': audio.play('cast', ev.hero, ev.s); break;
       case 'atk': { const a = unitPos(ev.id), b = unitPos(ev.tx); if (a && b) { const d = Math.hypot(b.x - a.x, b.y - a.y) || 1; lunges.set(ev.id, { t: performance.now(), dx: (b.x - a.x) / d, dy: (b.y - a.y) / d }); } break; }
@@ -566,6 +566,8 @@
       ctx.font = `${r}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(H.glyph, u.x, y + 3);
       ctx.globalAlpha = 1;
       if (fl & 1024) { ctx.strokeStyle = '#7bd36b88'; ctx.lineWidth = 4; for (let i = 0; i < 8; i++) { const a = now / 300 + i * 0.785; ctx.beginPath(); ctx.moveTo(u.x + Math.cos(a) * 260, y + Math.sin(a) * 260); ctx.lineTo(u.x + Math.cos(a) * 300, y + Math.sin(a) * 300); ctx.stroke(); } }
+      if (fl & 32768) { ctx.strokeStyle = '#ffe08a'; ctx.lineWidth = 5; ctx.setLineDash([12, 8]); ctx.beginPath(); ctx.arc(u.x, y, r + 16, now / 300, now / 300 + 6.283); ctx.stroke(); ctx.setLineDash([]); }
+      if (fl & 65536) { ctx.fillStyle = 'rgba(255,215,90,0.55)'; ctx.beginPath(); ctx.arc(u.x, y, r + 6, 0, 7); ctx.fill(); }
       if (fl & 256) { ctx.strokeStyle = '#ffffffaa'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(u.x, y, r + 8, 0, 7); ctx.stroke(); }
       if (fl & 1 || fl & 2) { ctx.fillStyle = '#ffe060'; for (let i = 0; i < 3; i++) { const a = now / 200 + i * 2.1; ctx.beginPath(); ctx.arc(u.x + Math.cos(a) * 30, y - r - 12 + Math.sin(a) * 8, 6, 0, 7); ctx.fill(); } }
       if (fl & 4) { ctx.strokeStyle = '#a070ff'; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(u.x, u.y + 10, r + 4, (r + 4) * 0.5, 0, 0, 7); ctx.stroke(); }

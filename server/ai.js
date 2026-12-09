@@ -226,7 +226,8 @@ function think(g, h) {
 
   // retreat
   const danger = enemies.reduce((s, e) => s + power(e), 0); const ours = allies.reduce((s, a) => s + power(a), 0);
-  const lowHp = hpPct < 0.28 || (hpPct < 0.45 && enemies.length && danger > ours * 1.3);
+  const noDef = g.time > 25 * 60 && g.heroes.filter(e => e.team !== h.team && !e.dead).length === 0;
+  const lowHp = noDef ? hpPct < 0.15 : (hpPct < 0.28 || (hpPct < 0.45 && enemies.length && danger > ours * 1.3));
   if (lowHp) {
     // panic tools
     if (enemies.length && hpPct < 0.2) {
@@ -319,7 +320,7 @@ function laning(g, h, s, lane) {
   const fewDef = g.time > 20 * 60 && aAlive >= 3 && (eAlive <= 1 || aAlive - eAlive >= 2 || (g.time > 32 * 60 && aAlive - eAlive >= 1));
   if ((inhibDown && g.time > 15 * 60) || fewDef) {
     const eb = D.BASE[1 - h.team];
-    const grouped = g.heroes.filter(a => a.team === h.team && !a.dead && dist(a, eb) < 3500).length;
+    const grouped = g.heroes.filter(a => a.team === h.team && !a.dead && dist(a, eb) < 4200).length;
     const defenders = g.heroes.filter(e => e.team !== h.team && !e.dead).length;
     const targets = [...g.units.values()].filter(u => (u.kind === 'tower' || u.kind === 'nexus' || u.kind === 'inhib') && u.team !== h.team && !u.dead && !g.invulnerable(u) && dist(u, eb) < 2600).sort((a, b) => dist(a, h) - dist(b, h));
     const alliesAlive = g.heroes.filter(a => a.team === h.team && !a.dead).length;
@@ -327,7 +328,7 @@ function laning(g, h, s, lane) {
     if (targets.length && alliesAlive >= defenders - (nexusOpen ? 1 : 0) && h.hp > h.maxHp * (nexusOpen ? 0.35 : 0.5)) {
       const t = targets[0];
       if (grouped >= Math.min(3, alliesAlive) || defenders <= 1 || dist(h, t) < 1500) { if (h.target !== t.id) g.order(h, { t: 'attack', id: t.id }); return; }
-      moveTo(g, h, eb.x + (D.BASE[h.team].x - eb.x) * 0.35, eb.y + (D.BASE[h.team].y - eb.y) * 0.35); return;
+      { const k = Math.min(0.25, 3000 / Math.max(1, dist(eb, D.BASE[h.team]))); moveTo(g, h, eb.x + (D.BASE[h.team].x - eb.x) * k, eb.y + (D.BASE[h.team].y - eb.y) * k); } return;
     }
   }
   const front = laneFront(g, h, lane);

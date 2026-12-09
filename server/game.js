@@ -157,6 +157,7 @@ class Game {
     for (const s of tgt.shields) { if (a <= 0) break; const take = Math.min(s.amt, a); s.amt -= take; a -= take; }
     tgt.shields = tgt.shields.filter(s => s.amt > 0.5);
     tgt.hp -= a;
+    if (tgt.undyingT > this.time && tgt.hp < 1) tgt.hp = 1;
     if (tgt.kind === 'hero' && src && a > 0) { if (!tgt.recv) tgt.recv = []; tgt.recv.push({ t: this.time, s: src.kind === 'hero' ? src.id : -1, n: src.kind === 'hero' ? src.name : this.unitLabel(src), h: src.heroId || null, ty: type, a, ab: opt.attack ? 0 : 1 }); if (tgt.recv.length > 60) tgt.recv.shift(); }
     tgt.lastCombat = this.time;
     if (src) {
@@ -599,6 +600,11 @@ class Game {
           this.events.push({ e: 'fx', k: 'warn', x: sx, y: sy, r: ab.shellR, d: at - this.time, c: '#ffae42', team: h.team });
         }
         this.events.push({ e: 'fx', k: 'zoneMark', x: px, y: py, r: ab.radius, d: ab.dur + 0.4, c: '#ffae42' });
+        break;
+      }
+      case 'undying': {
+        for (const a of this.heroes) if (a.team === h.team && !a.dead && Math.hypot(a.x - h.x, a.y - h.y) < ab.radius) { this.heal(a, ab.heal[R] + ab.ap * h.ap, true, h); a.undyingT = this.time + ab.dur[R]; this.events.push({ e: 'fx', k: 'buff', id: a.id, c: '#ffe08a' }); }
+        this.events.push({ e: 'fx', k: 'ring', x: h.x, y: h.y, r: ab.radius, c: '#ffe08a' });
         break;
       }
       case 'global_heal': {
@@ -1171,7 +1177,7 @@ class Game {
       if (!this.vis[team].has(u.id)) continue;
       if (u.kind === 'hero') {
         if (u.dead) continue;
-        let fl = 0; if (u.stunT > 0) fl |= 1; if (u.airT > 0) fl |= 2; if (u.rootT > 0) fl |= 4; if (u.slows.length) fl |= 8; if (u.buffs.some(b => b.stealth)) fl |= 16; if (u.recallT >= 0) fl |= 32; if (u.buffs.some(b => b.grow)) fl |= 64; if (u.tpT >= 0) fl |= 128; if (u.shields.length) fl |= 256; if (u.windT >= 0) fl |= 512; if (u.buffs.some(b => b.auraDps)) fl |= 1024; if (u.disp) fl |= 2048; if (u.tauntT > 0) fl |= 4096; if (u.markT > this.time) fl |= 8192; if (u.empowered) fl |= 16384;
+        let fl = 0; if (u.stunT > 0) fl |= 1; if (u.airT > 0) fl |= 2; if (u.rootT > 0) fl |= 4; if (u.slows.length) fl |= 8; if (u.buffs.some(b => b.stealth)) fl |= 16; if (u.recallT >= 0) fl |= 32; if (u.buffs.some(b => b.grow)) fl |= 64; if (u.tpT >= 0) fl |= 128; if (u.shields.length) fl |= 256; if (u.windT >= 0) fl |= 512; if (u.buffs.some(b => b.auraDps)) fl |= 1024; if (u.disp) fl |= 2048; if (u.tauntT > 0) fl |= 4096; if (u.markT > this.time) fl |= 8192; if (u.empowered) fl |= 16384; if (u.undyingT > this.time) fl |= 32768; if (u.stasisT > this.time) fl |= 65536;
         const sh = u.shields.reduce((s, x) => s + x.amt, 0);
         ents.push([u.id, 'h', u.team, Math.round(u.x), Math.round(u.y), Math.round(u.hp), Math.round(u.maxHp), Math.round(u.mp), Math.round(u.maxMp), u.level, u.heroId, u.name, fl, Math.round(sh), +(u.face || 0).toFixed(2), u.recallT >= 0 ? +(u.recallT).toFixed(1) : -1, u.target || 0]);
       } else if (u.kind === 'minion') ents.push([u.id, 'm', u.team, Math.round(u.x), Math.round(u.y), Math.round(u.hp), Math.round(u.maxHp), u.type, u.windT >= 0 ? 1 : 0, u.target || 0]);

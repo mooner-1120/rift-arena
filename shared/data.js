@@ -438,7 +438,7 @@
         { key: 'Q', name: '등불 연쇄', type: 'chain', target: 'enemy', range: 650, bounces: 3, bounceRange: 450, falloff: 0.85, cd: [9, 8.5, 8, 7.5, 7], mana: [55, 60, 65, 70, 75], dmg: [60, 95, 130, 165, 200], ap: 0.55, magic: true, slow: [0.3, 1], desc: '등불의 빛이 대상과 주변 적 최대 3명에게 튕기며 둔화시킵니다.' },
         { key: 'W', name: '빛의 장막', type: 'targeted', target: 'ally', range: 750, selfOk: true, cd: [13, 12, 11, 10, 9], mana: [60, 60, 60, 60, 60], shield: [70, 105, 140, 175, 210], ap: 0.55, dur: 2.5, msBuff: 0.25, desc: '아군에게 보호막과 이동 속도를 부여합니다.' },
         { key: 'E', name: '등불 밭', type: 'zone', range: 700, radius: 320, dur: 3, cd: [16, 15, 14, 13, 12], mana: [70, 70, 70, 70, 70], healPs: [25, 35, 45, 55, 65], ap: 0.1, slow: [0.25, 0.5], desc: '빛의 영역을 만들어 아군을 치유하고 적을 둔화시킵니다.' },
-        { key: 'R', name: '천 개의 등불', type: 'aoe_ground', range: 850, radius: 480, delay: 0.7, cd: [120, 105, 90], mana: [100, 100, 100], dmg: [150, 225, 300], ap: 0.6, magic: true, root: [1.25, 1.5, 1.75], desc: '하늘에서 등불이 쏟아져 지정 지역의 모든 적을 속박합니다.' },
+        { key: 'R', name: '꺼지지 않는 등불', type: 'undying', radius: 1000, dur: [2, 2.5, 3], heal: [100, 175, 250], ap: 0.4, cd: [130, 115, 100], mana: [100, 100, 100], desc: '주변 아군 영웅 모두에게 등불을 밝혀 체력을 회복시키고, 지속 시간 동안 체력이 1 아래로 떨어지지 않게 합니다.' },
       ],
     },
     dor: {
