@@ -2,15 +2,7 @@
 const D = require('../shared/data');
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
-const BUILDS = {
-  '탱커': ['starter_shield', 'boots', 'boots_steel', 'titan_heart', 'thorn_mail', 'warden_cloak', 'spirit_plate', 'guardian_relic'],
-  '전사': ['starter_blade', 'boots', 'war_axe', 'boots_steel', 'blood_blade', 'titan_heart', 'warden_cloak', 'thorn_mail'],
-  '정글러': ['hunter_charm', 'boots', 'war_axe', 'boots_steel', 'thorn_mail', 'blood_blade', 'warden_cloak', 'titan_heart'],
-  '암살자': ['starter_blade', 'boots', 'shadow_edge', 'boots_swift', 'blood_blade', 'reaper', 'warden_cloak', 'war_axe'],
-  '원거리 딜러': ['starter_blade', 'boots', 'storm_bow', 'boots_berserk', 'rapid_bow', 'reaper', 'blood_blade', 'warden_cloak'],
-  '메이지': ['starter_ring', 'boots', 'mana_tome', 'boots_mage', 'arch_crown', 'void_staff', 'hourglass', 'frost_orb'],
-  '서포터': ['starter_shield', 'boots', 'guardian_relic', 'boots_wise', 'spirit_plate', 'hourglass', 'titan_heart', 'warden_cloak'],
-};
+const BUILDS = D.REC_BUILDS;
 const JUNGLE_ROUTE = { 0: ['b_red', 'b_mites', 'b_ravens', 'b_wolves', 'b_blue', 'b_gromp'], 1: ['r_red', 'r_mites', 'r_ravens', 'r_wolves', 'r_blue', 'r_gromp'] };
 
 function ownedIds(h) { return h.items.filter(Boolean).map(i => i.id); }

@@ -77,6 +77,17 @@
   ];
   D.CAMPS = [];
   CAMPS_BLUE.forEach(c => { D.CAMPS.push({ ...c, id: 'b_' + c.id, side: 0 }); D.CAMPS.push({ ...c, id: 'r_' + c.id, x: c.y, y: c.x, side: 1 }); });
+  D.REC_BUILDS = {
+    '탱커': ['starter_shield', 'boots', 'boots_steel', 'titan_heart', 'thorn_mail', 'warden_cloak', 'spirit_plate', 'guardian_relic'],
+    '전사': ['starter_blade', 'boots', 'war_axe', 'boots_steel', 'blood_blade', 'titan_heart', 'warden_cloak', 'thorn_mail'],
+    '정글러': ['hunter_charm', 'boots', 'war_axe', 'boots_steel', 'thorn_mail', 'blood_blade', 'warden_cloak', 'titan_heart'],
+    '암살자': ['starter_blade', 'boots', 'shadow_edge', 'boots_swift', 'blood_blade', 'reaper', 'warden_cloak', 'war_axe'],
+    '원거리 딜러': ['starter_blade', 'boots', 'storm_bow', 'boots_berserk', 'rapid_bow', 'reaper', 'blood_blade', 'warden_cloak'],
+    '메이지': ['starter_ring', 'boots', 'mana_tome', 'boots_mage', 'arch_crown', 'void_staff', 'hourglass', 'frost_orb'],
+    '서포터': ['starter_shield', 'boots', 'guardian_relic', 'boots_wise', 'spirit_plate', 'hourglass', 'titan_heart', 'warden_cloak'],
+  };
+  D.DRAKES = ['fire', 'ocean', 'wind', 'earth'];
+  D.DRAKE_INFO = { fire: ['화염', '#ff6a30', '공격력/주문력 +5%', '영혼: 공격력/주문력 +15%'], ocean: ['바다', '#40b0ff', '최대 체력 +5%', '영혼: 기본 공격 흡혈 +10%'], wind: ['바람', '#b0f0e0', '이동 속도 +3%', '영혼: 이동 속도 +8%, 스킬 가속 15'], earth: ['대지', '#c09050', '방어력/마법 저항력 +6', '영혼: 방어력/마법 저항력 +25'] };
   D.CAMPS.push({ id: 'dragon', x: D.PITS.dragon.x, y: D.PITS.dragon.y, kind: 'drake', side: -1 });
   D.CAMPS.push({ id: 'titan', x: D.PITS.titan.x, y: D.PITS.titan.y, kind: 'titan', side: -1 });
 

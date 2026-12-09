@@ -68,7 +68,7 @@
     }
     const host = lobby.players[0] && lobby.players[0].id === myPid;
     $('startBtn').disabled = !host || lobby.inGame; $('startBtn').textContent = host ? '게임 시작' : '방장이 시작을 기다리는 중';
-    $('fillChk').checked = lobby.fill; $('fillChk').disabled = !host;
+    $('fillChk').checked = lobby.fill; $('fillChk').disabled = !host; $('diffSel').value = lobby.diff || 'normal'; $('diffSel').disabled = !host;
     const link = `${location.origin}/?room=${encodeURIComponent(lobby.code)}`;
     $('lobbyMsg').innerHTML = `${lobby.players.length}/10 명 접속 · <span style="color:#c8aa6e">${esc(link)}</span> <button class="btn small" id="copyLink">초대 링크 복사</button>`;
     $('copyLink').onclick = () => { (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject()).then(() => { $('copyLink').textContent = '복사됨!'; }).catch(() => prompt('초대 링크', link)); };
@@ -81,6 +81,7 @@
   document.querySelectorAll('[data-team]').forEach(b => b.onclick = () => sock.emit('pick', { team: +b.dataset.team }));
   $('startBtn').onclick = () => sock.emit('start');
   $('fillChk').onchange = (e) => sock.emit('fill', e.target.checked);
+  $('diffSel').onchange = (e) => sock.emit('diff', e.target.value);
   $('lobbyChatIn').onkeydown = (e) => { if (e.key === 'Enter' && e.target.value.trim()) { sock.emit('chat', e.target.value); e.target.value = ''; } };
   sock.on('chat', (c) => {
     const line = `<div><span style="color:${TEAMC[c.team]}">${c.all && inGame ? '[전체] ' : ''}${esc(c.name)}</span>: ${esc(c.text)}</div>`;
@@ -178,12 +179,12 @@
       case 'tower': announce(ev.team === myTeam ? '적 포탑 파괴!' : '아군 포탑이 파괴되었습니다', '', ev.team === myTeam); fx.push({ k: 'boom', x: ev.x, y: ev.y, r: 300, c: '#ffae42', t, d: 900 }); audio.play('boom'); break;
       case 'inhib': announce(ev.team === myTeam ? '적 억제기 파괴!' : '아군 억제기가 파괴되었습니다', '이 라인에 강화 미니언이 등장합니다', ev.team === myTeam); break;
       case 'inhibUp': announce(ev.team === myTeam ? '아군 억제기 재생성' : '적 억제기 재생성', '', ev.team === myTeam); break;
-      case 'epic': announce(ev.k === 'drake' ? (ev.team === myTeam ? '아군이 원소 비룡을 처치했습니다' : '적이 원소 비룡을 처치했습니다') : (ev.team === myTeam ? '아군이 심연의 거신을 처치했습니다!' : '적이 심연의 거신을 처치했습니다!'), ev.k === 'drake' ? '팀 공격력/주문력 +5% (중첩)' : '3분간 강화: 공격력+40 주문력+60, 미니언 강화, 빠른 귀환', ev.team === myTeam); break;
+      case 'epic': if (ev.k === 'drake') { const di = D.DRAKE_INFO[ev.dk] || ['원소', '#fff', '']; announce(ev.soul ? `${ev.team === myTeam ? '아군' : '적'}이 ${D.DRAKE_INFO[ev.soul][0]}의 영혼을 획득했습니다!` : `${ev.team === myTeam ? '아군' : '적'}이 ${di[0]} 비룡을 처치했습니다`, ev.soul ? D.DRAKE_INFO[ev.soul][3] : di[2], ev.team === myTeam); break; } announce(ev.k === 'drake' ? (ev.team === myTeam ? '아군이 원소 비룡을 처치했습니다' : '적이 원소 비룡을 처치했습니다') : (ev.team === myTeam ? '아군이 심연의 거신을 처치했습니다!' : '적이 심연의 거신을 처치했습니다!'), ev.k === 'drake' ? '팀 공격력/주문력 +5% (중첩)' : '3분간 강화: 공격력+40 주문력+60, 미니언 강화, 빠른 귀환', ev.team === myTeam); break;
       case 'timewarn': announce('5분 후 시간 판정', '45분에 파괴한 구조물이 많은 팀이 승리합니다', true); break;
       case 'timeup': announce('시간 판정 종료', '', true); break;
       case 'shutdown': if (ev.v >= 400) announce('현상금 획득!', `${ev.vn} 처치 · ${ev.v} 골드`, ev.team === myTeam); break;
       case 'awaken': announce('전장 각성!', '모든 라인에 강화 미니언이 출현합니다. 30분부터 구조물이 점점 약해집니다', true); break;
-      case 'spawn': announce(ev.k === 'drake' ? '원소 비룡이 출현했습니다' : '심연의 거신이 출현했습니다', '', true); break;
+      case 'spawn': announce(ev.k === 'drake' ? `${(D.DRAKE_INFO[ev.dk] || ['원소'])[0]} 비룡이 출현했습니다` : '심연의 거신이 출현했습니다', '', true); break;
       case 'end': break;
       case 'respawn': break;
       case 'buff': if (me && ev.id === me.id) announce(ev.b === 'azure' ? '창공의 가호 획득' : '진홍의 가호 획득', ev.b === 'azure' ? '스킬 가속 +20, 마나 재생 증가' : '기본 공격이 불태우고 둔화시킴', true); break;
@@ -304,6 +305,7 @@
       if (e.key === 'Escape') { chatIn.blur(); chatIn.classList.add('hidden'); }
       return;
     }
+    if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ' && !$('shop').classList.contains('hidden')) { e.preventDefault(); send({ t: 'undo' }); return; }
     if (document.activeElement === $('shopSearch')) { if (e.key === 'Escape') $('shopSearch').blur(); return; }
     const k = e.key.toUpperCase();
     if (e.key === 'Enter') { chatIn.classList.remove('hidden'); chatIn.focus(); e.preventDefault(); return; }
@@ -801,14 +803,14 @@
     $('slot6').innerHTML = `👁<span class="n">${me.trinket}</span><span class="k">4</span>`; $('slot6').classList.add('trinket'); $('slot6').style.opacity = me.trinket ? 1 : 0.5;
     $('gold').textContent = '💰 ' + me.gold;
     const s = me.stats; $('statsPanel').innerHTML = `<div><span>⚔</span>${s.ad}</div><div><span>✦</span>${s.ap}</div><div><span>🛡</span>${s.armor}</div><div><span>🔰</span>${s.mr}</div><div><span>⚡</span>${s.as}</div><div><span>👟</span>${s.ms}</div><div><span>💥</span>${s.crit}%</div><div><span>⏱</span>${s.haste}</div>`;
-    $('buffRow').innerHTML = (score && score.drake[myTeam] ? `<span style="color:#ffa050">🐉 비룡의 힘 x${score.drake[myTeam]} (+${score.drake[myTeam] * 5}%)</span>` : '') + (score && score.titan[myTeam] ? `<span style="color:#c890ff">👾 거신 ${score.titan[myTeam]}s</span>` : '') + me.buffs.map(b => `<span style="color:${b[0] === 'azure' ? '#7ab8ff' : '#ff7a6a'}">${b[0] === 'azure' ? '창공' : '진홍'} ${b[1]}s</span>`).join('') + (me.cc ? `<span style="color:#ffd060">${me.cc}</span>` : '');
+    $('buffRow').innerHTML = (score && score.dk && score.dk[myTeam].length ? score.dk[myTeam].map((k, i) => `<span style="color:${D.DRAKE_INFO[k][1]}" title="${i === 3 ? D.DRAKE_INFO[k][3] : D.DRAKE_INFO[k][2]}">🐉${D.DRAKE_INFO[k][0]}${i === 3 ? ' 영혼' : ''}</span>`).join('') : '') + (score && score.titan[myTeam] ? `<span style="color:#c890ff">👾 거신 ${score.titan[myTeam]}s</span>` : '') + me.buffs.map(b => `<span style="color:${b[0] === 'azure' ? '#7ab8ff' : '#ff7a6a'}">${b[0] === 'azure' ? '창공' : '진홍'} ${b[1]}s</span>`).join('') + (me.cc ? `<span style="color:#ffd060">${me.cc}</span>` : '');
     const firstBuy = me.inShop && !me.dead && me.items.every(x => !x) && me.gold >= 400;
     $('buyHint').classList.toggle('hidden', !!tut || !firstBuy || !$('shop').classList.contains('hidden'));
     if (me.pts !== lastPts) { lastPts = me.pts; ptsShownAt = performance.now(); }
     $('ptsHint').classList.toggle('hidden', !$('buyHint').classList.contains('hidden') || !(me.pts > 0) || me.lvl > 3 || performance.now() - ptsShownAt > 6000);
     $('ptsHint').textContent = `스킬 포인트 ${me.pts}개 — Shift+Q/W/E/R 또는 + 버튼으로 스킬을 배우세요`;
     $('deathOverlay').classList.toggle('hidden', !me.dead || endShown); $('game').classList.toggle('dead', !!me.dead && !endShown); $('respawnT').textContent = me.respawn;
-    if (!$('shop').classList.contains('hidden')) { $('shopGold').textContent = '💰 ' + me.gold; if (Date.now() - lastShopRender > 300) { const k = shopKey(); if (k !== lastShopKey) renderShopList(); } }
+    if (!$('shop').classList.contains('hidden')) { $('shopGold').textContent = '💰 ' + me.gold; $('shopUndo').disabled = !me.undo; if (Date.now() - lastShopRender > 300) { const k = shopKey(); if (k !== lastShopKey) renderShopList(); } }
   }
   function slotTip(i) {
     if (i === 6) return `<b>감시 와드 (장신구)</b><br>충전 ${me.trinket}/2 ${me.trinket < 2 ? '· ' + me.trinketT + '초 후 충전' : ''}<br><span class="dim">키 4: 커서 위치에 90초 동안 시야를 밝히는 와드 설치</span>`;
@@ -829,6 +831,7 @@
   function toggleShop() { $('help').classList.add('hidden'); const s = $('shop'); s.classList.toggle('hidden'); if (!s.classList.contains('hidden')) { renderShopCats(); renderShopList(); } }
   $('shopBtn').onclick = toggleShop; $('shopClose').onclick = () => $('shop').classList.add('hidden');
   $('shopSearch').oninput = () => renderShopList();
+  $('shopUndo').onclick = () => send({ t: 'undo' });
   function renderShopCats() {
     const cats = ['추천', '전체', '시작', '기본', '신발', '공격', '마법', '방어', '지원', '소모품']; const el = $('shopCats'); el.innerHTML = '';
     for (const c of cats) { const b = document.createElement('div'); b.className = 'chip' + (c === shopCat ? ' sel' : ''); b.textContent = c; b.onclick = () => { shopCat = c; renderShopCats(); renderShopList(); }; el.appendChild(b); }
@@ -889,7 +892,7 @@
     if (mine) { $('kda').textContent = `${mine.k}/${mine.d}/${mine.a}`; $('cs').textContent = mine.cs; }
     const t = lastSnap ? lastSnap.t : 0; $('clock').textContent = `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
     const dr = score.camps.find(c => c[0] === 'dragon'), ti = score.camps.find(c => c[0] === 'titan');
-    $('objInfo').innerHTML = `<span class="obj">🐉 <b>${dr[1] ? fmtT(dr[1]) : '출현'}</b></span><span class="obj">👾 <b>${ti[1] ? fmtT(ti[1]) : '출현'}</b></span><span class="obj">비룡 스택 <b style="color:#59a6ff">${score.drake[0]}</b>:<b style="color:#ff6464">${score.drake[1]}</b></span>` + (score.titan[myTeam] ? `<span class="obj" style="color:#c890ff">거신 ${score.titan[myTeam]}s</span>` : '');
+    $('objInfo').innerHTML = `<span class="obj">🐉 <b>${dr[1] ? fmtT(dr[1]) : '출현'}</b></span><span class="obj">👾 <b>${ti[1] ? fmtT(ti[1]) : '출현'}</b></span><span class="obj">다음 <b style="color:${D.DRAKE_INFO[score.nextDrake][1]}">${D.DRAKE_INFO[score.nextDrake][0]}</b></span><span class="obj">비룡 <b style="color:#59a6ff">${score.drake[0]}</b>:<b style="color:#ff6464">${score.drake[1]}</b></span>` + (score.titan[myTeam] ? `<span class="obj" style="color:#c890ff">거신 ${score.titan[myTeam]}s</span>` : '');
   }
   setInterval(() => { if (inGame && lastSnap) { const t = lastSnap.t; $('clock').textContent = `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`; } }, 500);
   function fmtT(s) { return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }

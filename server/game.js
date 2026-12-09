@@ -10,13 +10,14 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 class Game {
   constructor(players, opts = {}) {
-    this.units = new Map(); this.nextId = 1; this.time = 0; this.tickN = 0; this.tutorial = !!opts.tutorial;
+    this.units = new Map(); this.nextId = 1; this.time = 0; this.tickN = 0; this.tutorial = !!opts.tutorial; this.botMul = { easy: [0.75, 0.85], normal: [1, 1], hard: [1.15, 1.15] }[opts.diff] || [1, 1];
     this.projectiles = []; this.zones = []; this.delayed = []; this.traps = [];
     this.events = []; // broadcast events {team?:t, ...}
     this.over = false; this.winner = -1;
     this.nav = NAV; this.terrain = TERRAIN;
     this.waveN = 0; this.nextWave = 25;
-    this.teamBuffs = { 0: { drake: 0, titanT: 0 }, 1: { drake: 0, titanT: 0 } };
+    this.teamBuffs = { 0: { drake: 0, titanT: 0, dk: [] }, 1: { drake: 0, titanT: 0, dk: [] } };
+    this.nextDrake = D.DRAKES[Math.floor(Math.random() * D.DRAKES.length)];
     this.kills = { 0: 0, 1: 0 };
     this.onEnd = opts.onEnd || (() => {});
     this.fastStart = !!opts.fastStart;
@@ -79,7 +80,10 @@ class Game {
     if (H.passive.type === 'asStack') asBonus += u.asStacks * H.passive.pct;
     if (this.hasItemFlag(u, 'apMult')) ap *= 1.3;
     const tb = this.teamBuffs[u.team];
-    ad *= 1 + tb.drake * 0.05; ap *= 1 + tb.drake * 0.05;
+    const dc = k => tb.dk.filter(x => x === k).length; const soul = tb.dk.length >= 4 ? tb.dk[3] : null;
+    ad *= 1 + dc('fire') * 0.05 + (soul === 'fire' ? 0.15 : 0); ap *= 1 + dc('fire') * 0.05 + (soul === 'fire' ? 0.15 : 0);
+    maxHp *= 1 + dc('ocean') * 0.05; armor += dc('earth') * 6 + (soul === 'earth' ? 25 : 0); mr += dc('earth') * 6 + (soul === 'earth' ? 25 : 0);
+    msPct += dc('wind') * 0.03 + (soul === 'wind' ? 0.08 : 0); if (soul === 'wind') haste += 15; if (soul === 'ocean') lifesteal += 0.1;
     if (tb.titanT > this.time) { ad += 40; ap += 60; }
     for (const bf of u.buffs) {
       if (bf.armor) armor += bf.armor; if (bf.mr) mr += bf.mr; if (bf.as) asBonus += bf.as; if (bf.ms) msPct += bf.ms;
@@ -135,6 +139,7 @@ class Game {
     if (src && src.kind === 'hero' && this.isStructure(tgt) && this.time > 20 * 60) a *= 1 + Math.min(0.6, (this.time / 60 - 20) * 0.04);
     if (tgt.kind === 'minion' && tgt.titan) a *= 0.7;
     if (src && src.passive) a *= 0.35;
+    if (src && src.bot && src.kind === 'hero' && tgt.kind === 'hero' && !tgt.bot) a *= this.botMul[0];
     if (this.tutorial && tgt.kind === 'hero' && !tgt.bot && src && (src.kind === 'tower' || src.kind === 'minion')) a *= 0.4;
     if (this.isStructure(tgt) && this.time > 1500) a *= 1 + (this.time - 1500) / 150;
     if (type === 'phys') { let ar = tgt.armor; if (src && src.apen) ar = Math.max(0, ar - src.apen); a *= ar >= 0 ? 100 / (100 + ar) : 2 - 100 / (100 - ar); }
@@ -184,7 +189,7 @@ class Game {
   }
   shield(u, amt, dur, src) { if (src && src.kind === 'hero' && this.hasItemFlag(src, 'healShieldPower')) amt *= 1.15; u.shields.push({ amt, t: this.time + dur }); }
 
-  giveGold(h, g, show, at) { h.gold += g; h.totalGold += g; if (show) this.events.push({ e: 'gold', pid: h.id, v: Math.round(g), x: at ? at.x : h.x, y: at ? at.y : h.y }); }
+  giveGold(h, g, show, at) { if (h.bot) g *= this.botMul[1]; h.gold += g; h.totalGold += g; if (show) this.events.push({ e: 'gold', pid: h.id, v: Math.round(g), x: at ? at.x : h.x, y: at ? at.y : h.y }); }
   giveXp(h, xp) {
     if (h.level >= 18) return; h.xp += xp; const nl = D.levelFromXp(h.xp);
     while (h.level < nl) { h.level++; h.points++; this.events.push({ e: 'lvl', id: h.id }); const hpB = h.hp; this.recalc(h); h.hp = Math.min(h.maxHp, hpB + D.HEROES[h.heroId].base.hpg); }
@@ -247,7 +252,7 @@ class Game {
         this.giveXp(killer, u.xp * 0.75); for (const h of this.nearbyHeroes(killer.team, u.x, u.y, 1400)) if (h !== killer) this.giveXp(h, u.xp * 0.35);
         if (D.HEROES[killer.heroId].passive.type === 'monsterBonus') this.heal(killer, 40);
         if (u.buff) { this.addBuff(killer, { id: u.buff, t: this.time + 120, ...(u.buff === 'azure' ? { haste: 20, mpRegen: 0.01 } : { burnAtk: true }) }); this.events.push({ e: 'buff', id: killer.id, b: u.buff }); }
-        if (u.epic === 'drake') { this.teamBuffs[killer.team].drake++; for (const h of this.heroes) this.recalc(h); for (const h of this.heroes.filter(h => h.team === killer.team)) this.giveGold(h, 100, true, h); this.events.push({ e: 'epic', k: 'drake', team: killer.team, n: this.teamBuffs[killer.team].drake }); }
+        if (u.epic === 'drake') { const tbk = this.teamBuffs[killer.team]; const dkind = this.nextDrake; tbk.drake++; if (tbk.dk.length < 4) tbk.dk.push(dkind); const others = D.DRAKES.filter(x => x !== dkind); this.nextDrake = others[Math.floor(Math.random() * others.length)]; for (const h of this.heroes) this.recalc(h); for (const h of this.heroes.filter(h => h.team === killer.team)) this.giveGold(h, 100, true, h); this.events.push({ e: 'epic', k: 'drake', team: killer.team, n: this.teamBuffs[killer.team].drake, dk: dkind, soul: tbk.dk.length >= 4 && tbk.drake === 4 ? tbk.dk[3] : null }); }
         if (u.epic === 'titan') { this.teamBuffs[killer.team].titanT = this.time + 180; for (const h of this.heroes) this.recalc(h); for (const h of this.heroes.filter(h => h.team === killer.team)) this.giveGold(h, 250, true, h); this.events.push({ e: 'epic', k: 'titan', team: killer.team }); }
       }
     } else if (u.kind === 'tower') {
@@ -314,7 +319,7 @@ class Game {
           gold: m.gold, xp: m.xp * (1 + lvl * 0.05), camp: c.id, home: { x: c.x + (m.ox || 0), y: c.y + (m.oy || 0) }, mtype: c.kind, big: i === 0, buff: m.buff, epic: m.epic, ms: 330, name: M.name, ranged: (m.ranged || 0) > 0 });
         u.hp = u.maxHp; return u.id;
       });
-      if (c.kind === 'drake' || c.kind === 'titan') this.events.push({ e: 'spawn', k: c.kind });
+      if (c.kind === 'drake' || c.kind === 'titan') this.events.push({ e: 'spawn', k: c.kind, dk: c.kind === 'drake' ? this.nextDrake : undefined });
     }
   }
 
@@ -322,6 +327,7 @@ class Game {
   order(h, o) {
     if (!h || this.over) return;
     if (h.tauntT > 0 && ['move', 'attack', 'amove', 'cast', 'recall', 'stop'].includes(o.t)) return;
+    if (o.t === 'undo') { this.undoBuy(h); return; }
     if (h.dead) { if (o.t === 'buy') this.buy(h, o.item); if (o.t === 'sell') this.sell(h, o.slot); if (o.t === 'level') this.levelUp(h, o.slot); return; }
     switch (o.t) {
       case 'move': if (h.recallT >= 0) h.recallT = -1; if (h.tpT >= 0) h.tpT = -1; h.order = { t: 'move', x: +o.x, y: +o.y }; h.path = this.nav.path(h.x, h.y, +o.x, +o.y); h.target = null; h.windT = -1; break;
@@ -358,8 +364,10 @@ class Game {
     if (it.from) for (const c of it.from) consume(c);
     return { cost: Math.max(0, cost), used };
   }
+  snapUndo(h) { if (!h.undo) h.undo = []; h.undo.push({ items: h.items.map(x => x && { ...x }), gold: h.gold }); if (h.undo.length > 12) h.undo.shift(); }
+  undoBuy(h) { if (!h.undo || !h.undo.length || !this.inShop(h)) return; const u = h.undo.pop(); h.items = u.items; h.gold = u.gold; this.recalc(h); this.events.push({ e: 'buy', pid: h.id }); }
   buy(h, id) {
-    const it = D.ITEMS[id]; if (!it || !this.inShop(h)) return;
+    const it = D.ITEMS[id]; if (!it || !this.inShop(h)) return; this.snapUndo(h);
     if (it.boots && h.items.some(x => x && D.ITEMS[x.id].boots && !(it.from || []).includes(x.id))) return;
     if (it.cat === '시작' && !it.consumable && h.items.some(x => x && D.ITEMS[x.id].cat === '시작' && !D.ITEMS[x.id].consumable)) return;
     if (it.consumable) {
@@ -374,7 +382,7 @@ class Game {
     this.events.push({ e: 'buy', pid: h.id });
   }
   sell(h, slot) {
-    const it = h.items[slot]; if (!it || !this.inShop(h)) return;
+    const it = h.items[slot]; if (!it || !this.inShop(h)) return; this.snapUndo(h);
     h.gold += Math.floor(D.ITEMS[it.id].cost * 0.6) * (it.n || 1); h.items[slot] = null; this.recalc(h);
   }
   useItem(h, slot, x, y) {
@@ -1158,12 +1166,14 @@ class Game {
   }
   pointVisible(team, x, y) { for (const s of this.visionSrcs[team]) if (Math.hypot(x - s.x, y - s.y) < s.r) return true; return false; }
   privateState(h) {
+    if (h.undo && h.undo.length && !this.inShop(h)) h.undo = [];
+    if (h.undo && h.undo.length) { const u = h.undo[h.undo.length - 1]; if (u.gold === h.gold && u.items.every((x, i) => (x && x.id + x.n) === (h.items[i] && h.items[i].id + h.items[i].n))) h.undo.pop(); }
     const st = (n) => Math.round(n);
     return {
       id: h.id, hero: h.heroId, team: h.team, gold: Math.floor(h.gold), lvl: h.level, xp: Math.round(h.xp), xpNext: D.XP_TABLE[h.level] || 0, xpPrev: D.XP_TABLE[h.level - 1] || 0, pts: h.points,
       ranks: h.ranks, cds: h.cds.map(c => +c.toFixed(1)), cdMax: D.HEROES[h.heroId].abilities.map((ab, i) => h.ranks[i] ? +this.abilityCd(h, ab, h.ranks[i]).toFixed(1) : 0),
       spells: h.spells, scd: h.spellCd.map(c => Math.ceil(c)), smite: h.smiteCharges, trinket: h.trinket, trinketT: Math.max(0, Math.ceil(h.trinketT - this.time)),
-      items: h.items, stats: { ad: st(h.ad), ap: st(h.ap), armor: st(h.armor), mr: st(h.mr), as: +h.as.toFixed(2), ms: st(this.moveSpeed(h)), crit: Math.round(h.crit * 100), haste: st(h.haste), ls: Math.round(h.lifesteal * 100) },
+      items: h.items, undo: (h.undo || []).length, stats: { ad: st(h.ad), ap: st(h.ap), armor: st(h.armor), mr: st(h.mr), as: +h.as.toFixed(2), ms: st(this.moveSpeed(h)), crit: Math.round(h.crit * 100), haste: st(h.haste), ls: Math.round(h.lifesteal * 100) },
       cs: h.cs, dead: h.dead, respawn: h.dead ? Math.ceil(h.respawnT - this.time) : 0, recall: h.recallT, tp: h.tpT, inShop: this.inShop(h),
       buffs: h.buffs.filter(b => b.id === 'azure' || b.id === 'crimson').map(b => [b.id, Math.ceil(b.t - this.time)]),
       x: Math.round(h.x), y: Math.round(h.y), hp: st(h.hp), maxHp: st(h.maxHp), mp: st(h.mp), maxMp: st(h.maxMp), shield: st(h.shields.reduce((s, x) => s + x.amt, 0)),
@@ -1173,7 +1183,7 @@ class Game {
   scoreboard() {
     return {
       heroes: this.heroes.map(h => ({ id: h.id, name: h.name, hero: h.heroId, team: h.team, k: h.k, d: h.d, a: h.a, cs: h.cs, lvl: h.level, items: h.items.map(i => i ? i.id : null), dead: h.dead, respawn: h.dead ? Math.ceil(h.respawnT - this.time) : 0, bot: h.bot, gold: Math.round(h.totalGold), spells: h.spells })),
-      kills: this.kills, drake: [this.teamBuffs[0].drake, this.teamBuffs[1].drake], titan: [Math.max(0, Math.ceil(this.teamBuffs[0].titanT - this.time)), Math.max(0, Math.ceil(this.teamBuffs[1].titanT - this.time))],
+      kills: this.kills, drake: [this.teamBuffs[0].drake, this.teamBuffs[1].drake], dk: [this.teamBuffs[0].dk, this.teamBuffs[1].dk], nextDrake: this.nextDrake, titan: [Math.max(0, Math.ceil(this.teamBuffs[0].titanT - this.time)), Math.max(0, Math.ceil(this.teamBuffs[1].titanT - this.time))],
       towers: [0, 1].map(t => [...this.units.values()].filter(u => u.kind === 'tower' && u.team !== t && u.dead).length),
       camps: this.camps.map(c => [c.id, c.alive.length ? 0 : Math.max(0, Math.ceil(c.spawnAt - this.time))]),
     };

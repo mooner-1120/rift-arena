@@ -19,11 +19,11 @@ const BOT_NAMES = ['봇 알파', '봇 베타', '봇 감마', '봇 델타', '봇 
 const rooms = new Map();
 
 function getRoom(code) {
-  if (!rooms.has(code)) rooms.set(code, { code, players: [], game: null, loop: null, chat: [], fill: true });
+  if (!rooms.has(code)) rooms.set(code, { code, players: [], game: null, loop: null, chat: [], fill: true, diff: 'normal' });
   return rooms.get(code);
 }
 function lobbyState(room) {
-  return { code: room.code, inGame: !!room.game, fill: room.fill, players: room.players.map(p => ({ id: p.id, name: p.name, team: p.team, hero: p.hero, spells: p.spells, lane: p.lane, host: p.id === room.players[0]?.id, online: p.online })) };
+  return { code: room.code, inGame: !!room.game, fill: room.fill, diff: room.diff, players: room.players.map(p => ({ id: p.id, name: p.name, team: p.team, hero: p.hero, spells: p.spells, lane: p.lane, host: p.id === room.players[0]?.id, online: p.online })) };
 }
 function sendLobby(room) { io.to(room.code).emit('lobby', lobbyState(room)); }
 
@@ -52,7 +52,7 @@ function startGame(room) {
     }
   }
   if (room.tutorial) ps.push({ id: 'tutbot', name: '훈련 상대', team: 1, hero: 'sela', spells: ['heal', 'barrier'], lane: 'mid', bot: true, passive: true });
-  const game = new Game(ps, { tutorial: !!room.tutorial, onEnd: (w) => endGame(room, w), fastStart: process.env.FAST === '1' });
+  const game = new Game(ps, { tutorial: !!room.tutorial, diff: room.diff, onEnd: (w) => endGame(room, w), fastStart: process.env.FAST === '1' });
   room.game = game;
   const byPid = new Map(game.heroes.map(h => [h.pid, h]));
   room.byPid = byPid;
@@ -151,6 +151,7 @@ io.on('connection', (sock) => {
     if (me.hero && room.players.some(x => x !== me && x.team === me.team && x.hero === me.hero)) me.hero = null;
     sendLobby(room);
   });
+  sock.on('diff', (v) => { if (room && me && room.players[0] === me && ['easy', 'normal', 'hard'].includes(v)) { room.diff = v; sendLobby(room); } });
   sock.on('fill', (v) => { if (room && me && room.players[0] === me) { room.fill = !!v; sendLobby(room); } });
   sock.on('start', () => { if (room && me && !room.game && room.players[0] === me) startGame(room); });
   sock.on('o', (o) => {

@@ -35,7 +35,7 @@
       <div id="spellGrid"></div>
       <div id="heroInfo"></div>
       <div class="start-row">
-        <label id="fillLbl"><input type="checkbox" id="fillChk" checked> 빈 자리 봇으로 채우기</label>
+        <label id="fillLbl"><input type="checkbox" id="fillChk" checked> 빈 자리 봇으로 채우기</label> <label>봇 난이도 <select id="diffSel"><option value="easy">쉬움</option><option value="normal">보통</option><option value="hard">어려움</option></select></label>
         <button id="startBtn" class="btn gold big">게임 시작</button>
       </div>
     </div>
@@ -77,7 +77,7 @@
   <div id="ptsHint" class="hidden"></div>
   <div id="netLost" class="hidden">서버 연결이 끊겼습니다 — 재연결 중...</div>
   <div id="shop" class="hidden">
-    <div class="shop-head"><h3>상점</h3><input id="shopSearch" placeholder="검색"><span id="shopGold"></span><button class="btn small" id="shopClose">닫기</button></div>
+    <div class="shop-head"><h3>상점</h3><input id="shopSearch" placeholder="검색"><span id="shopGold"></span><button class="btn small" id="shopUndo" title="되돌리기 (Ctrl+Z)">↶ 되돌리기</button><button class="btn small" id="shopClose">닫기</button></div>
     <div class="shop-body"><div id="shopCats"></div><div id="shopList"></div><div id="shopDetail"></div></div>
   </div>
   <div id="tut" class="hidden"><div class="tut-head"><span id="tutStep"></span><button class="btn small" id="tutSkip">튜토리얼 종료</button></div><div id="tutTitle"></div><div id="tutBody"></div><div id="tutProg"></div></div>
