@@ -275,7 +275,14 @@
   }
   setInterval(tutTick, 250);
   $('tutSkip').onclick = () => { tut = null; $('tut').classList.add('hidden'); location.href = location.pathname; };
-  addEventListener('beforeunload', (e) => { if (inGame && !endShown) { e.preventDefault(); e.returnValue = ''; } });
+  function toggleMenu(show) { const m = $('gameMenu'); m.classList.toggle('hidden', show === undefined ? !m.classList.contains('hidden') : !show); }
+  $('menuBtn').onclick = () => toggleMenu(true);
+  $('gmResume').onclick = () => toggleMenu(false);
+  $('gmFF').onclick = () => { sock.emit('chat', '/ff'); toggleMenu(false); };
+  $('gmHelp').onclick = () => { toggleMenu(false); $('help').classList.remove('hidden'); };
+  $('gmLeave').onclick = () => { if (!confirm('게임에서 나가 메인 메뉴로 돌아갈까요?')) return; leaving = true; sock.emit('leave'); setTimeout(() => { location.href = location.pathname; }, 150); };
+  let leaving = false;
+  addEventListener('beforeunload', (e) => { if (inGame && !endShown && !leaving) { e.preventDefault(); e.returnValue = ''; } });
   let lastSent = null;
   function send(o) { lastSent = o; if (tut) { if (o.t === 'ward') tut.f.ward = true; if (o.t === 'recall') tut.f.recall = true; } sock.emit('o', o); }
   function pickUnit(x, y, opts = {}) {
@@ -318,7 +325,8 @@
     if (e.key === 'Tab') { e.preventDefault(); $('scoreboard').classList.remove('hidden'); renderScoreboard(); return; }
     if (e.key === 'F1') { e.preventDefault(); $('help').classList.toggle('hidden'); return; }
     if (e.key === ' ') { e.preventDefault(); centerCam = true; return; }
-    if (e.key === 'Escape') { $('shop').classList.add('hidden'); for (const kk in held) delete held[kk]; attackMove = false; cv.classList.remove('atk'); return; }
+    if (e.key === 'Escape' && $('shop').classList.contains('hidden') && $('help').classList.contains('hidden') && !attackMove) { toggleMenu(); return; }
+    if (e.key === 'Escape') { $('help').classList.add('hidden'); $('shop').classList.add('hidden'); for (const kk in held) delete held[kk]; attackMove = false; cv.classList.remove('atk'); return; }
     if (!me) return;
     if (e.shiftKey && !e.ctrlKey && !e.metaKey && 'QWER'.includes(k) && k.length === 1) { e.preventDefault(); if (me.pts <= 0) toast('사용할 스킬 포인트가 없습니다'); else send({ t: 'level', slot: 'QWER'.indexOf(k) }); return; }
     if (e.repeat) return;

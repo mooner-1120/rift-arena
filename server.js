@@ -183,6 +183,7 @@ io.on('connection', (sock) => {
     for (const p of room.players) { if (!p.online) continue; if (!payload.all && p.team !== me.team) continue; io.to(p.sid).emit('chat', payload); }
   });
   sock.on('ping2', (t, cb) => { if (typeof cb === 'function') cb(t); });
+  sock.on('leave', () => { if (room && room.tutorial && room.game) { if (room.loop) clearInterval(room.loop); rooms.delete(room.code); } sock.disconnect(true); });
   sock.on('disconnect', () => {
     if (!room) return;
     if (room.spectators) room.spectators = room.spectators.filter(s => s !== sock.id);
