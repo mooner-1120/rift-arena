@@ -108,7 +108,7 @@
     $('endScreen').classList.add('hidden'); endShown = false; document.body.classList.remove('ended');
     const f = D.FOUNTAIN[myTeam]; cam.x = f.x; cam.y = f.y; camLock = true;
     resize(); audio.init();
-    if (!localStorage.getItem('moba_help_seen')) { localStorage.setItem('moba_help_seen', '1'); $('help').classList.remove('hidden'); helpAuto = true; setTimeout(() => $('help').classList.add('hidden'), 8000); }
+    if (!localStorage.getItem('moba_help_seen')) { localStorage.setItem('moba_help_seen', '1'); toast('F1 키로 조작법을 볼 수 있습니다'); }
     buildAbilityBar(mine ? mine.hero : 'brakka');
     tutStart(!!d.tutorial);
   });
@@ -199,7 +199,7 @@
   }
   let annT = 0;
   let helpAuto = false;
-  let lastSpeak = 0;
+  let lastSpeak = 0, ultWasCd = false;
   function speak(text) { try { if (audio.muted || !window.speechSynthesis) return; const now = performance.now(); if (now - lastSpeak < 1200) return; lastSpeak = now; const t = String(text).replace(/<[^>]*>/g, '').replace(/[^\p{L}\p{N}\s!.,]/gu, '').trim(); if (!t) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = 1.15; u.volume = 0.8; speechSynthesis.speak(u); } catch (e) {} }
   function announce(a, s, good) { speak(a); const el = $('announce'); el.innerHTML = `<span style="color:${good ? '#f0d890' : '#ff7070'}">${a}</span><span class="s">${esc(s || '')}</span>`; el.style.opacity = 1; clearTimeout(annT); annT = setTimeout(() => el.style.opacity = 0, 2600); }
   let toastT = 0;
@@ -804,6 +804,8 @@
       $('cost' + i).textContent = r && cost ? cost : '';
       el.querySelectorAll('.pips i').forEach((p, j) => p.classList.toggle('on', j < r));
       const cd = me.cds[i], mx = me.cdMax[i] || 1; const c = $('cd' + i);
+      if (i === 3 && r > 0 && !me.dead) { if (cd > 0) ultWasCd = true; else if (ultWasCd) { ultWasCd = false; toast('궁극기 준비 완료!'); audio.play('lvl'); } }
+      if (i === 0) document.body.classList.toggle('lowhp', !me.dead && me.hp < me.maxHp * 0.3);
       if (cd > 0) { c.style.setProperty('--p', (cd / mx * 100) + '%'); c.textContent = cd >= 1 ? Math.ceil(cd) : cd.toFixed(1); } else { c.style.setProperty('--p', '0%'); c.textContent = ''; }
       const canUp = me.pts > 0 && (i === 3 ? me.lvl >= [6, 11, 16][r] && r < 3 : r < 5 && r < Math.ceil(me.lvl / 2));
       $('up' + i).classList.toggle('off', !canUp);
