@@ -192,6 +192,20 @@ function think(g, h) {
   }
   shopping(g, h);
   if (h.passive) { const ff = D.FOUNTAIN[h.team]; if (h.hp < h.maxHp * 0.3) { moveTo(g, h, ff.x, ff.y); return; } if (Math.hypot(h.x - ff.x, h.y - ff.y) < D.FOUNTAIN_R && h.hp < h.maxHp * 0.95) { h.order = null; h.path = []; return; } laning(g, h, h.aiState, 'mid'); return; }
+  // dodge incoming enemy skillshots
+  if (!h.passive && g.canMove(h) && !(h.aiState.dodgeT > g.time - 1.5)) {
+    for (const p of g.projectiles) {
+      if (p.kind !== 'skill' || p.team === h.team) continue;
+      const sp = Math.hypot(p.vx, p.vy) || 1, dx = h.x - p.x, dy = h.y - p.y, along = (dx * p.vx + dy * p.vy) / sp;
+      if (along < 0 || along / sp > 0.7 || along > p.range - p.trav + 60) continue;
+      const perp = (dx * p.vy - dy * p.vx) / sp;
+      if (Math.abs(perp) > (p.w || 60) + h.r + 10) continue;
+      if (p.dodgeRoll === undefined) p.dodgeRoll = {}; if (p.dodgeRoll[h.id] === undefined) p.dodgeRoll[h.id] = Math.random() < ({ easy: 0.15, normal: 0.4, hard: 0.7 }[g.diff] || 0.4);
+      if (!p.dodgeRoll[h.id]) continue;
+      const side = perp >= 0 ? 1 : -1, nx = p.vy / sp * side, ny = -p.vx / sp * side;
+      h.aiState.dodgeT = g.time; h.path = []; g.order(h, { t: 'move', x: h.x + nx * 220, y: h.y + ny * 220 }); return;
+    }
+  }
   const f = D.FOUNTAIN[h.team];
   const inBase = Math.hypot(h.x - f.x, h.y - f.y) < D.FOUNTAIN_R;
   if (inBase && (h.hp < h.maxHp * 0.92 || (h.maxMp && h.mp < h.maxMp * 0.7))) { h.order = null; h.path = []; return; }

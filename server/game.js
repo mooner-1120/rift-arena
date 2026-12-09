@@ -10,7 +10,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 class Game {
   constructor(players, opts = {}) {
-    this.units = new Map(); this.nextId = 1; this.time = 0; this.tickN = 0; this.tutorial = !!opts.tutorial; this.botMul = { easy: [0.75, 0.85], normal: [1, 1], hard: [1.15, 1.15] }[opts.diff] || [1, 1];
+    this.units = new Map(); this.nextId = 1; this.time = 0; this.tickN = 0; this.tutorial = !!opts.tutorial; this.diff = opts.diff || 'normal'; this.botMul = { easy: [0.75, 0.85], normal: [1, 1], hard: [1.15, 1.15] }[opts.diff] || [1, 1];
     this.projectiles = []; this.zones = []; this.delayed = []; this.traps = [];
     this.events = []; // broadcast events {team?:t, ...}
     this.over = false; this.winner = -1;
@@ -143,7 +143,7 @@ class Game {
     if (src && src.passive) a *= 0.35;
     if (src && src.bot && src.kind === 'hero' && tgt.kind === 'hero' && !tgt.bot) a *= this.botMul[0];
     if (this.tutorial && tgt.kind === 'hero' && !tgt.bot && src && (src.kind === 'tower' || src.kind === 'minion')) a *= 0.4;
-    if (this.isStructure(tgt) && this.time > 1350) a *= 1 + (this.time - 1350) / 150;
+    if (this.isStructure(tgt) && this.time > 1350) a *= 1 + (this.time - 1350) / 100 + (tgt.kind === 'nexus' && this.time > 1800 ? (this.time - 1800) / 60 : 0);
     if (type === 'phys') { let ar = tgt.armor; if (src && src.apen) ar = Math.max(0, ar - src.apen); a *= ar >= 0 ? 100 / (100 + ar) : 2 - 100 / (100 - ar); }
     else if (type === 'magic') { let mr = tgt.mr; if (src && src.mpen) mr = Math.max(0, mr - src.mpen); a *= mr >= 0 ? 100 / (100 + mr) : 2 - 100 / (100 - mr); }
     // damage reduction buffs

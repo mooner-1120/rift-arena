@@ -199,7 +199,9 @@
   }
   let annT = 0;
   let helpAuto = false;
-  function announce(a, s, good) { const el = $('announce'); el.innerHTML = `<span style="color:${good ? '#f0d890' : '#ff7070'}">${a}</span><span class="s">${esc(s || '')}</span>`; el.style.opacity = 1; clearTimeout(annT); annT = setTimeout(() => el.style.opacity = 0, 2600); }
+  let lastSpeak = 0;
+  function speak(text) { try { if (audio.muted || !window.speechSynthesis) return; const now = performance.now(); if (now - lastSpeak < 1200) return; lastSpeak = now; const t = String(text).replace(/<[^>]*>/g, '').replace(/[^\p{L}\p{N}\s!.,]/gu, '').trim(); if (!t) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; u.rate = 1.15; u.volume = 0.8; speechSynthesis.speak(u); } catch (e) {} }
+  function announce(a, s, good) { speak(a); const el = $('announce'); el.innerHTML = `<span style="color:${good ? '#f0d890' : '#ff7070'}">${a}</span><span class="s">${esc(s || '')}</span>`; el.style.opacity = 1; clearTimeout(annT); annT = setTimeout(() => el.style.opacity = 0, 2600); }
   let toastT = 0;
   function toast(msg) { const el = $('toast'); el.textContent = msg; el.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => el.style.opacity = 0, 1600); }
   sock.on('disconnect', () => { if (inGame) $('netLost').classList.remove('hidden'); });
