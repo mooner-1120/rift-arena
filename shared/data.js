@@ -486,6 +486,9 @@
       ],
     },
   };
+  // balance pass from bulk bot sims: [hp mult, ad mult]
+  const TUNE = { teo: [1.1, 1.08], vesh: [1.08, 1.08], grim: [1.06, 1.05], hael: [1.09, 1.08], thorne: [1.05, 1.05], miro: [1.06, 1.07], zell: [1.07, 1.05], osa: [1.05, 1.04], lumen: [1.1, 1.07], dor: [0.95, 0.96], mira: [0.96, 0.97], tork: [0.96, 0.97], baku: [0.97, 0.97] };
+  for (const id in TUNE) { const b = D.HEROES[id].base, [hm, am] = TUNE[id]; b.hp = Math.round(b.hp * hm); b.hpg = +(b.hpg * hm).toFixed(1); b.ad = Math.round(b.ad * am); b.adg = +(b.adg * am).toFixed(2); }
   D.HERO_IDS = Object.keys(D.HEROES);
 
   // ---------------- SUMMONER SPELLS ----------------

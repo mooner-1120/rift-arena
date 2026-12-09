@@ -594,6 +594,8 @@
         ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p[2], p[3], r * 1.6, 0, 7); ctx.fill();
       } else {
         const H = D.HEROES[p[4]]; const a = p[6], w = p[7];
+        if (H && parts.length < 600 && Math.random() < 0.7) burst(p[2] - Math.cos(a) * w, p[3] - Math.sin(a) * w, H.color, 1, 60);
+        if (H && w >= 30) { ctx.globalAlpha = 0.9; ctx.font = `${w * 0.9}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(H.glyph, p[2], p[3]); ctx.globalAlpha = 1; }
         ctx.save(); ctx.translate(p[2], p[3]); ctx.rotate(a);
         const g = ctx.createLinearGradient(-w * 3, 0, w * 0.6, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.7, H.color); g.addColorStop(1, '#fff');
         ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(-w, 0, w * 2.2, w * 0.55, 0, 0, 7); ctx.fill();
