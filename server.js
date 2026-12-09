@@ -183,7 +183,7 @@ io.on('connection', (sock) => {
     for (const p of room.players) { if (!p.online) continue; if (!payload.all && p.team !== me.team) continue; io.to(p.sid).emit('chat', payload); }
   });
   sock.on('ping2', (t, cb) => { if (typeof cb === 'function') cb(t); });
-  sock.on('leave', () => { if (room && room.tutorial && room.game) { if (room.loop) clearInterval(room.loop); rooms.delete(room.code); } sock.disconnect(true); });
+  sock.on('leave', () => { sock.data.leaving = true; sock.disconnect(true); });
   sock.on('disconnect', () => {
     if (!room) return;
     if (room.spectators) room.spectators = room.spectators.filter(s => s !== sock.id);
@@ -191,9 +191,10 @@ io.on('connection', (sock) => {
     me.online = false;
     if (room.game) { const h = room.byPid.get(me.id); if (h) h.bot = true; }
     else room.players = room.players.filter(p => p !== me);
-    if (!room.players.some(p => p.online) && !(room.spectators || []).length) {
-      // everyone left: tear down after a grace period
-      setTimeout(() => { if (!room.players.some(p => p.online)) { if (room.loop) clearInterval(room.loop); rooms.delete(room.code); } }, room.tutorial ? 3000 : 60000);
+    if (!room.players.some(p => p.online)) {
+      // no human players left: end the game (short grace so a page refresh can rejoin)
+      const r = room;
+      setTimeout(() => { if (r.players.some(p => p.online)) return; if (r.loop) clearInterval(r.loop); r.loop = null; r.game = null; for (const sid of (r.spectators || [])) io.to(sid).emit('err', '플레이어가 모두 나가 게임이 종료되었습니다.'); rooms.delete(r.code); }, sock.data.leaving || r.tutorial ? 0 : 10000);
     }
     sendLobby(room);
   });
