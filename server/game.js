@@ -157,6 +157,7 @@ class Game {
     for (const s of tgt.shields) { if (a <= 0) break; const take = Math.min(s.amt, a); s.amt -= take; a -= take; }
     tgt.shields = tgt.shields.filter(s => s.amt > 0.5);
     tgt.hp -= a;
+    if (tgt.kind === 'hero' && src && a > 0) { if (!tgt.recv) tgt.recv = []; tgt.recv.push({ t: this.time, s: src.kind === 'hero' ? src.id : -1, n: src.kind === 'hero' ? src.name : this.unitLabel(src), h: src.heroId || null, ty: type, a, ab: opt.attack ? 0 : 1 }); if (tgt.recv.length > 60) tgt.recv.shift(); }
     tgt.lastCombat = this.time;
     if (src) {
       src.lastCombat = this.time;
@@ -215,6 +216,7 @@ class Game {
     const killer = src && src.kind === 'hero' ? src : null;
     const enemyTeam = u.team === 0 ? 1 : 0;
     if (u.kind === 'hero') {
+      { const by = {}; let tot = 0; for (const r of (u.recv || [])) if (this.time - r.t < 12) { const k = r.s >= 0 ? 'h' + r.s : r.n; const o = by[k] || (by[k] = { n: r.n, h: r.h, phys: 0, magic: 0, true: 0 }); o[r.ty] = (o[r.ty] || 0) + r.a; tot += r.a; } u.recap = { tot: Math.round(tot), src: Object.values(by).map(o => ({ ...o, phys: Math.round(o.phys), magic: Math.round(o.magic), true: Math.round(o.true) })).sort((a, b) => (b.phys + b.magic + b.true) - (a.phys + a.magic + a.true)).slice(0, 5) }; u.recv = []; }
       u.d++; u.streak = 0; u.recallT = -1; u.tpT = -1; u.path = []; u.order = null; u.disp = null; u.buffs = []; u.shields = []; u.slows = [];
       const mins = this.time / 60;
       u.respawnT = this.time + Math.min(60, 6 + u.level * 2.4 + Math.max(0, mins - 15) * 0.8);
@@ -1196,7 +1198,7 @@ class Game {
       ranks: h.ranks, cds: h.cds.map(c => +c.toFixed(1)), cdMax: D.HEROES[h.heroId].abilities.map((ab, i) => h.ranks[i] ? +this.abilityCd(h, ab, h.ranks[i]).toFixed(1) : 0),
       spells: h.spells, scd: h.spellCd.map(c => Math.ceil(c)), smite: h.smiteCharges, trinket: h.trinket, trinketT: Math.max(0, Math.ceil(h.trinketT - this.time)),
       items: h.items.map(x => x && x.cdT > this.time ? { ...x, cdl: Math.ceil(x.cdT - this.time) } : x), undo: (h.undo || []).length, stats: { ad: st(h.ad), ap: st(h.ap), armor: st(h.armor), mr: st(h.mr), as: +h.as.toFixed(2), ms: st(this.moveSpeed(h)), crit: Math.round(h.crit * 100), haste: st(h.haste), ls: Math.round(h.lifesteal * 100) },
-      cs: h.cs, dead: h.dead, respawn: h.dead ? Math.ceil(h.respawnT - this.time) : 0, recall: h.recallT, tp: h.tpT, inShop: this.inShop(h),
+      cs: h.cs, dead: h.dead, respawn: h.dead ? Math.ceil(h.respawnT - this.time) : 0, recap: h.dead ? h.recap : null, recall: h.recallT, tp: h.tpT, inShop: this.inShop(h),
       buffs: h.buffs.filter(b => b.id === 'azure' || b.id === 'crimson').map(b => [b.id, Math.ceil(b.t - this.time)]),
       x: Math.round(h.x), y: Math.round(h.y), hp: st(h.hp), maxHp: st(h.maxHp), mp: st(h.mp), maxMp: st(h.maxMp), shield: st(h.shields.reduce((s, x) => s + x.amt, 0)),
       cc: h.stunT > 0 || h.airT > 0 ? '기절' : h.rootT > 0 ? '속박' : h.slows.length ? '둔화' : '',

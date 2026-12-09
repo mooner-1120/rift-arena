@@ -23,7 +23,7 @@ function getRoom(code) {
   return rooms.get(code);
 }
 function lobbyState(room) {
-  return { code: room.code, inGame: !!room.game, fill: room.fill, diff: room.diff, players: room.players.map(p => ({ id: p.id, name: p.name, team: p.team, hero: p.hero, spells: p.spells, lane: p.lane, rune: p.rune || 'march', host: p.id === room.players[0]?.id, online: p.online })) };
+  return { code: room.code, inGame: !!room.game, fill: room.fill, diff: room.diff, players: room.players.map(p => ({ id: p.id, name: p.name, team: p.team, hero: p.hero, spells: p.spells, lane: p.lane, rune: p.rune || 'march', ban: p.ban || null, host: p.id === room.players[0]?.id, online: p.online })) };
 }
 function sendLobby(room) { io.to(room.code).emit('lobby', lobbyState(room)); }
 
@@ -32,7 +32,7 @@ function startGame(room) {
   // assign heroes and lanes
   for (const team of [0, 1]) {
     const mine = ps.filter(p => p.team === team);
-    const used = new Set(mine.map(p => p.hero).filter(Boolean));
+    const used = new Set(mine.map(p => p.hero).filter(Boolean)); for (const p of room.players) if (p.ban) used.add(p.ban);
     const lanesUsed = new Set();
     for (const p of mine) { if (p.lane && !lanesUsed.has(p.lane)) lanesUsed.add(p.lane); else p.lane = null; }
     for (const p of mine) if (!p.lane) { p.lane = ROLES.find(r => !lanesUsed.has(r)) || 'mid'; lanesUsed.add(p.lane); }
@@ -145,7 +145,9 @@ io.on('connection', (sock) => {
   sock.on('pick', (d) => {
     if (!room || !me || room.game) return;
     if (d.team === 0 || d.team === 1) { if (room.players.filter(x => x.team === d.team && x !== me).length < 5) me.team = d.team; }
-    if (d.hero === null || D.HEROES[d.hero]) { if (!d.hero || !room.players.some(x => x !== me && x.team === me.team && x.hero === d.hero)) me.hero = d.hero; }
+    const banned = new Set(room.players.map(x => x.ban).filter(Boolean));
+    if (d.ban === null || (D.HEROES[d.ban] && !room.players.some(x => x.hero === d.ban && x !== me))) { me.ban = d.ban; if (me.ban && me.hero === me.ban) me.hero = null; }
+    if (d.hero === null || D.HEROES[d.hero]) { if (d.hero && banned.has(d.hero)) {} else if (!d.hero || !room.players.some(x => x !== me && x.team === me.team && x.hero === d.hero)) me.hero = d.hero; }
     if (Array.isArray(d.spells) && d.spells.length === 2 && d.spells.every(s => D.SPELLS[s]) && d.spells[0] !== d.spells[1]) me.spells = d.spells;
     if (d.lane === null || ROLES.includes(d.lane)) me.lane = d.lane;
     if (D.RUNES[d.rune]) me.rune = d.rune;

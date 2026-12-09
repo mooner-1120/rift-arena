@@ -52,10 +52,10 @@
     }
     const grid = $('heroGrid'); grid.innerHTML = '';
     for (const id of D.HERO_IDS) {
-      const H = D.HEROES[id]; const taken = lobby.players.some(p => p.id !== myPid && p.team === myLobby?.team && p.hero === id);
-      const c = document.createElement('div'); c.className = 'hcard' + (myLobby && myLobby.hero === id ? ' sel' : '') + (taken ? ' taken' : '');
+      const H = D.HEROES[id]; const banned = lobby.players.some(p => p.ban === id); const taken = banned || lobby.players.some(p => p.id !== myPid && p.team === myLobby?.team && p.hero === id);
+      const c = document.createElement('div'); c.className = 'hcard' + (myLobby && myLobby.hero === id ? ' sel' : '') + (taken ? ' taken' : '') + (banned ? ' banned' : '') + (myLobby && myLobby.ban === id ? ' myban' : '');
       c.innerHTML = `<div class="g" style="background:radial-gradient(${H.color}aa, ${H.color}22)">${H.glyph}</div><div class="n">${H.name}</div><div class="r">${H.role}</div>`;
-      c.onmouseenter = () => heroInfo(id); c.onclick = () => { if (!taken) { sock.emit('pick', { hero: id }); heroInfo(id); } };
+      c.oncontextmenu = (e) => { e.preventDefault(); sock.emit('pick', { ban: myLobby && myLobby.ban === id ? null : id }); }; c.onmouseenter = () => heroInfo(id); c.onclick = () => { if (!taken) { sock.emit('pick', { hero: id }); heroInfo(id); } };
       grid.appendChild(c);
     }
     if (myLobby && myLobby.hero && !selHero) heroInfo(myLobby.hero);
@@ -813,7 +813,7 @@
     if (me.pts !== lastPts) { lastPts = me.pts; ptsShownAt = performance.now(); }
     $('ptsHint').classList.toggle('hidden', !$('buyHint').classList.contains('hidden') || !(me.pts > 0) || me.lvl > 3 || performance.now() - ptsShownAt > 6000);
     $('ptsHint').textContent = `스킬 포인트 ${me.pts}개 — Shift+Q/W/E/R 또는 + 버튼으로 스킬을 배우세요`;
-    $('deathOverlay').classList.toggle('hidden', !me.dead || endShown); $('game').classList.toggle('dead', !!me.dead && !endShown); $('respawnT').textContent = me.respawn;
+    $('deathOverlay').classList.toggle('hidden', !me.dead || endShown); if (me.dead && me.recap && $('recap').dataset.k !== String(me.recap.tot)) { $('recap').dataset.k = me.recap.tot; const rc = me.recap; $('recap').innerHTML = `<div class="rh">사망 요약 · 받은 피해 ${rc.tot}</div>` + rc.src.map(o => { const s = o.phys + o.magic + o.true; return `<div class="rr"><span>${o.h && D.HEROES[o.h] ? D.HEROES[o.h].glyph + ' ' : ''}${o.n}</span><span class="bar"><i style="width:${s / Math.max(1, rc.tot) * 100}%;background:linear-gradient(90deg,#ff8a50 ${o.phys / s * 100}%,#a87bff ${o.phys / s * 100}% ${(o.phys + o.magic) / s * 100}%,#fff ${(o.phys + o.magic) / s * 100}%)"></i></span><b>${s}</b></div>`; }).join('') + '<div class="small"><span style="color:#ff8a50">■</span> 물리 <span style="color:#a87bff">■</span> 마법 <span>■</span> 고정</div>'; } $('game').classList.toggle('dead', !!me.dead && !endShown); $('respawnT').textContent = me.respawn;
     if (!$('shop').classList.contains('hidden')) { $('shopGold').textContent = '💰 ' + me.gold; $('shopUndo').disabled = !me.undo; if (Date.now() - lastShopRender > 300) { const k = shopKey(); if (k !== lastShopKey) renderShopList(); } }
   }
   function slotTip(i) {
