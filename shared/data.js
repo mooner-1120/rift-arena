@@ -402,6 +402,72 @@
         { key: 'R', name: '시간 정지장', type: 'zone', range: 900, radius: 480, dur: 3, cd: [110, 95, 80], mana: [100, 100, 100], dps: [80, 120, 160], ap: 0.3, magic: true, slow: [0.6, 0.7], enemy: true, desc: '시간이 거의 멈춘 영역을 만들어 적을 크게 둔화시키고 지속 피해를 줍니다.' },
       ],
     },
+    miro: {
+      name: '미로', title: '덫 사냥꾼', role: '원거리 딜러', color: '#c9a66b', glyph: '🪤',
+      ranged: true, range: 575, projSpeed: 2000, base: { hp: 565, mp: 320, ad: 60, armor: 26, mr: 30, as: 0.65, ms: 330, hpg: 92, mpg: 40, adg: 3.0, armorg: 4.2, mrg: 1.3, asg: 0.03 },
+      passive: { name: '사냥꾼의 눈', desc: '세 번째 기본 공격마다 추가 물리 피해(15 + 레벨×8)를 줍니다.', type: 'nthHit', n: 3, base: 15, perLvl: 8 },
+      abilities: [
+        { key: 'Q', name: '갈고리 화살', type: 'skillshot', range: 950, speed: 2000, width: 60, cd: [8, 7.5, 7, 6.5, 6], mana: [45, 50, 55, 60, 65], dmg: [50, 85, 120, 155, 190], ad: 1.0, slow: [0.35, 1.5], desc: '화살을 쏘아 처음 맞은 적에게 피해를 주고 둔화시킵니다.' },
+        { key: 'W', name: '강철 덫', type: 'trap', range: 700, radius: 90, cd: [12, 11, 10, 9, 8], mana: [40, 40, 40, 40, 40], dmg: [50, 85, 120, 155, 190], bad: 0.5, root: [1.25, 1.25, 1.25, 1.25, 1.25], maxTraps: 3, desc: '밟은 적을 속박하는 덫을 설치합니다(최대 3개).' },
+        { key: 'E', name: '후퇴 사격', type: 'dash', range: 400, speed: 1500, backward: true, cd: [14, 13, 12, 11, 10], mana: [50, 50, 50, 50, 50], dmg: [50, 80, 110, 140, 170], bad: 0.5, slow: [0.4, 1.5], blastAtStart: 220, desc: '전방에 사격하며 뒤로 물러납니다. 맞은 적은 둔화됩니다.' },
+        { key: 'R', name: '화살비', type: 'barrage', range: 2200, radius: 480, shells: 10, shellR: 150, dur: 2.5, cd: [100, 85, 70], mana: [100, 100, 100], dmg: [70, 105, 140], ad: 0.35, desc: '먼 지역에 2.5초 동안 화살 10발을 퍼붓습니다.' },
+      ],
+    },
+    lumen: {
+      name: '루멘', title: '등불지기', role: '서포터', color: '#ffe082', glyph: '🏮',
+      ranged: true, range: 525, projSpeed: 1500, base: { hp: 585, mp: 400, ad: 50, armor: 28, mr: 30, as: 0.62, ms: 335, hpg: 96, mpg: 52, adg: 2.7, armorg: 4.4, mrg: 1.5, asg: 0.015 },
+      passive: { name: '등불의 가호', desc: '스킬을 사용하면 주변 아군의 이동 속도가 2초간 15% 증가합니다.', type: 'castHaste' },
+      abilities: [
+        { key: 'Q', name: '등불 연쇄', type: 'chain', target: 'enemy', range: 650, bounces: 3, bounceRange: 450, falloff: 0.85, cd: [9, 8.5, 8, 7.5, 7], mana: [55, 60, 65, 70, 75], dmg: [60, 95, 130, 165, 200], ap: 0.55, magic: true, slow: [0.3, 1], desc: '등불의 빛이 대상과 주변 적 최대 3명에게 튕기며 둔화시킵니다.' },
+        { key: 'W', name: '빛의 장막', type: 'targeted', target: 'ally', range: 750, selfOk: true, cd: [13, 12, 11, 10, 9], mana: [60, 60, 60, 60, 60], shield: [70, 105, 140, 175, 210], ap: 0.55, dur: 2.5, msBuff: 0.25, desc: '아군에게 보호막과 이동 속도를 부여합니다.' },
+        { key: 'E', name: '등불 밭', type: 'zone', range: 700, radius: 320, dur: 3, cd: [16, 15, 14, 13, 12], mana: [70, 70, 70, 70, 70], healPs: [25, 35, 45, 55, 65], ap: 0.1, slow: [0.25, 0.5], desc: '빛의 영역을 만들어 아군을 치유하고 적을 둔화시킵니다.' },
+        { key: 'R', name: '천 개의 등불', type: 'aoe_ground', range: 850, radius: 480, delay: 0.7, cd: [120, 105, 90], mana: [100, 100, 100], dmg: [150, 225, 300], ap: 0.6, magic: true, root: [1.25, 1.5, 1.75], desc: '하늘에서 등불이 쏟아져 지정 지역의 모든 적을 속박합니다.' },
+      ],
+    },
+    dor: {
+      name: '도르', title: '용광로 대장장이', role: '탱커', color: '#bf6b3a', glyph: '🔨',
+      ranged: false, range: 165, base: { hp: 690, mp: 320, ad: 63, armor: 39, mr: 32, as: 0.62, ms: 335, hpg: 110, mpg: 44, adg: 3.4, armorg: 4.6, mrg: 2, asg: 0.02 },
+      passive: { name: '단련된 몸', desc: '전투에서 벗어난 지 6초가 지나면 최대 체력 8%의 보호막을 얻습니다.', type: 'oocShield', pct: 0.08 },
+      abilities: [
+        { key: 'Q', name: '망치 투척', type: 'skillshot', range: 850, speed: 1500, width: 90, cd: [10, 9.5, 9, 8.5, 8], mana: [50, 55, 60, 65, 70], dmg: [70, 110, 150, 190, 230], ap: 0.5, magic: true, stun: 0.8, desc: '망치를 던져 처음 맞은 적을 기절시킵니다.' },
+        { key: 'W', name: '모루 울림', type: 'aoe_self', radius: 350, cd: [14, 13, 12, 11, 10], mana: [60, 60, 60, 60, 60], dmg: [40, 65, 90, 115, 140], ap: 0.3, magic: true, taunt: [1.0, 1.1, 1.2, 1.3, 1.4], selfShield: [60, 90, 120, 150, 180], desc: '모루를 내리쳐 주변 적이 자신을 공격하게 만들고 보호막을 얻습니다.' },
+        { key: 'E', name: '용광로 돌진', type: 'dash', range: 520, speed: 1400, stopOnHero: true, cd: [13, 12, 11, 10, 9], mana: [50, 50, 50, 50, 50], dmg: [60, 90, 120, 150, 180], ap: 0.5, magic: true, knockup: 0.6, desc: '돌진해 처음 부딪힌 적 영웅을 띄워 올립니다.' },
+        { key: 'R', name: '용암 분출', type: 'zone', range: 650, radius: 450, dur: 3.5, cd: [110, 95, 80], mana: [100, 100, 100], dps: [80, 120, 160], ap: 0.3, magic: true, slow: [0.45, 0.55], enemy: true, desc: '땅에서 용암을 분출시켜 넓은 지역에 지속 피해를 주고 크게 둔화시킵니다.' },
+      ],
+    },
+    zell: {
+      name: '젤', title: '칼춤꾼', role: '전사', color: '#ef5350', glyph: '💃',
+      ranged: false, range: 175, base: { hp: 640, mp: 280, ad: 68, armor: 34, mr: 32, as: 0.68, ms: 345, hpg: 102, mpg: 38, adg: 3.8, armorg: 4.3, mrg: 2, asg: 0.03 },
+      passive: { name: '칼날 리듬', desc: '기본 공격 시 4초간 공격 속도가 6% 증가합니다(최대 5중첩).', type: 'asStack', pct: 0.06, max: 5 },
+      abilities: [
+        { key: 'Q', name: '회전 베기', type: 'cone', range: 350, angle: 2.4, cd: [6, 5.5, 5, 4.5, 4], mana: [30, 30, 30, 30, 30], dmg: [60, 95, 130, 165, 200], bad: 0.9, desc: '넓게 회전하며 전방의 적들을 벱니다.' },
+        { key: 'W', name: '스텝', type: 'dash', range: 380, speed: 1600, passHit: true, resetAA: true, cd: [10, 9, 8, 7, 6], mana: [40, 40, 40, 40, 40], dmg: [40, 65, 90, 115, 140], bad: 0.5, desc: '경쾌하게 미끄러지며 경로의 적을 베고 기본 공격을 초기화합니다.' },
+        { key: 'E', name: '광란의 춤', type: 'buff_self', cd: [16, 15, 14, 13, 12], mana: [50, 50, 50, 50, 50], dur: 4, as: [0.3, 0.38, 0.46, 0.54, 0.62], lifesteal: [0.1, 0.12, 0.14, 0.16, 0.18], desc: '춤을 추듯 공격 속도와 생명력 흡수가 증가합니다.' },
+        { key: 'R', name: '천 개의 칼날', type: 'volley', range: 650, speed: 1600, width: 60, count: 16, spread: 1.6, dur: 1.2, cd: [100, 85, 70], mana: [100, 100, 100], dmg: [40, 60, 80], bad: 0.3, desc: '1.2초 동안 전방 넓은 부채꼴로 칼날 16개를 흩뿌립니다.' },
+      ],
+    },
+    osa: {
+      name: '오사', title: '별자리 술사', role: '메이지', color: '#7986cb', glyph: '🌌',
+      ranged: true, range: 550, projSpeed: 1600, base: { hp: 540, mp: 430, ad: 51, armor: 21, mr: 30, as: 0.63, ms: 330, hpg: 88, mpg: 54, adg: 2.9, armorg: 4, mrg: 1.3, asg: 0.015 },
+      passive: { name: '별의 인도', desc: '스킬로 적을 처치하면 최대 마나의 5%를 회복합니다. 스킬 가속 +10.', type: 'manaOnKill', haste: 10 },
+      abilities: [
+        { key: 'Q', name: '별자리 연결', type: 'chain', target: 'enemy', range: 650, bounces: 4, bounceRange: 500, falloff: 0.9, cd: [7, 6.5, 6, 5.5, 5], mana: [55, 60, 65, 70, 75], dmg: [65, 100, 135, 170, 205], ap: 0.6, magic: true, desc: '별빛이 대상과 주변 적 최대 4명을 잇듯 튕기며 피해를 줍니다.' },
+        { key: 'W', name: '중력장', type: 'aoe_ground', range: 850, radius: 280, delay: 0.75, cd: [12, 11.5, 11, 10.5, 10], mana: [70, 75, 80, 85, 90], dmg: [80, 125, 170, 215, 260], ap: 0.7, magic: true, pullCenter: true, slow: [0.4, 1.5], desc: '잠시 후 중력장이 적을 중심으로 끌어당기고 둔화시킵니다.' },
+        { key: 'E', name: '별 바꾸기', type: 'swap', range: 650, cd: [20, 18, 16, 14, 12], mana: [70, 70, 70, 70, 70], dmg: [50, 80, 110, 140, 170], ap: 0.4, magic: true, slow: [0.4, 1.5], desc: '대상 영웅과 위치를 맞바꿉니다. 적이면 피해를 주고 둔화시킵니다.' },
+        { key: 'R', name: '유성우', type: 'barrage', range: 2500, radius: 550, shells: 12, shellR: 160, dur: 3, cd: [110, 95, 80], mana: [100, 100, 100], dmg: [80, 120, 160], ap: 0.3, magic: true, desc: '3초 동안 넓은 지역에 유성 12개를 떨어뜨립니다.' },
+      ],
+    },
+    ur: {
+      name: '우르', title: '서리늑대', role: '정글러', color: '#90a4ae', glyph: '🐺',
+      ranged: false, range: 160, base: { hp: 630, mp: 290, ad: 66, armor: 34, mr: 32, as: 0.66, ms: 350, hpg: 102, mpg: 38, adg: 3.6, armorg: 4.3, mrg: 1.9, asg: 0.028 },
+      passive: { name: '무리의 사냥꾼', desc: '몬스터에게 30% 추가 피해를 주고, 몬스터 처치 시 체력 40을 회복합니다.', type: 'monsterBonus' },
+      abilities: [
+        { key: 'Q', name: '서리 이빨', type: 'targeted', target: 'enemy', range: 600, dashTo: true, cd: [9, 8.5, 8, 7.5, 7], mana: [40, 45, 50, 55, 60], dmg: [70, 105, 140, 175, 210], bad: 0.8, slow: [0.4, 1.5], desc: '대상에게 달려들어 물고 둔화시킵니다.' },
+        { key: 'W', name: '울부짖음', type: 'aoe_self', radius: 400, cd: [13, 12, 11, 10, 9], mana: [50, 50, 50, 50, 50], dmg: [50, 80, 110, 140, 170], bad: 0.5, slow: [0.35, 1.5], desc: '울부짖어 주변 적에게 피해를 주고 둔화시킵니다.' },
+        { key: 'E', name: '눈보라 질주', type: 'buff_self', cd: [16, 15, 14, 13, 12], mana: [50, 50, 50, 50, 50], dur: 3, stealth: true, ms: [0.3, 0.35, 0.4, 0.45, 0.5], desc: '눈보라에 몸을 숨겨 은신하고 이동 속도가 증가합니다.' },
+        { key: 'R', name: '혹한의 사냥', type: 'targeted', target: 'enemy', heroOnly: true, range: 700, dashTo: true, land: 300, cd: [100, 85, 70], mana: [100, 100, 100], dmg: [150, 250, 350], bad: 0.9, stun: 1.0, desc: '적 영웅에게 도약해 주변 적을 기절시킵니다.' },
+      ],
+    },
   };
   D.HERO_IDS = Object.keys(D.HEROES);
 

@@ -5,7 +5,7 @@
   const TEAMC = ['#3d8bff', '#ff4b4b', '#e0a040'];
   const sock = io({ transports: ['websocket', 'polling'] });
   const AB_ICON = { chain: '⚡', swap: '🔁', fling: '🤾', volley: '🌸', skillshot: '➶', aoe_self: '◎', aoe_ground: '✸', cone: '◭', dash: '➤', blink: '⇝', targeted: '✦', buff_self: '▲', zone: '◌', trap: '⊗', barrage: '☄', global_heal: '✚' };
-  const ABICON_OVR = { hael: ['🔱', '🧊', '⛸', '❄'], pell: ['🧪', '☁', '💨', '☣'], hana: ['🍃', '🌬', '💫', '🌪'], borun: ['🌋', '🧱', '🤼', '🦶'], sira: ['🌘', '🌀', '🌑', '🌕'], teo: ['🎵', '🔔', '🤫', '⛪'], baku: ['🦷', '🦎', '🌊', '🐊'], elo: ['⌛', '💥', '⏩', '⏸'], brakka: ['🪨', '🛡', '🐂', '🌋'], vesh: ['🗡', '🌫', '👤', '💀'], lyra: ['➶', '💨', '🌀', '⭐'], orin: ['🔥', '🌋', '❄', '☄'], sela: ['⛓', '💧', '🛡', '🌊'], korr: ['🪓', '📣', '🦘', '😡'], nyx: ['🔮', '🌑', '✴', '🕳'], thorne: ['🌿', '🌵', '🍃', '🐺'], rook: ['💣', '⊗', '💥', '☄'], mira: ['✨', '💫', '🌟', '🌅'], seren: ['⚡', '🌀', '🔁', '⛈'], grim: ['🛡', '😤', '🏃', '💢'], yana: ['🪃', '🎯', '💨', '🌸'], tork: ['🌪', '🤾', '💥', '🔨'] };
+  const ABICON_OVR = { miro: ['🏹', '🪤', '↩', '🌧'], lumen: ['🔗', '✨', '🌼', '🏮'], dor: ['🔨', '🔔', '🔥', '🌋'], zell: ['🌀', '👣', '💃', '🗡'], osa: ['🔗', '🧲', '🔄', '☄'], ur: ['🦷', '🐺', '🌨', '❄'], hael: ['🔱', '🧊', '⛸', '❄'], pell: ['🧪', '☁', '💨', '☣'], hana: ['🍃', '🌬', '💫', '🌪'], borun: ['🌋', '🧱', '🤼', '🦶'], sira: ['🌘', '🌀', '🌑', '🌕'], teo: ['🎵', '🔔', '🤫', '⛪'], baku: ['🦷', '🦎', '🌊', '🐊'], elo: ['⌛', '💥', '⏩', '⏸'], brakka: ['🪨', '🛡', '🐂', '🌋'], vesh: ['🗡', '🌫', '👤', '💀'], lyra: ['➶', '💨', '🌀', '⭐'], orin: ['🔥', '🌋', '❄', '☄'], sela: ['⛓', '💧', '🛡', '🌊'], korr: ['🪓', '📣', '🦘', '😡'], nyx: ['🔮', '🌑', '✴', '🕳'], thorne: ['🌿', '🌵', '🍃', '🐺'], rook: ['💣', '⊗', '💥', '☄'], mira: ['✨', '💫', '🌟', '🌅'], seren: ['⚡', '🌀', '🔁', '⛈'], grim: ['🛡', '😤', '🏃', '💢'], yana: ['🪃', '🎯', '💨', '🌸'], tork: ['🌪', '🤾', '💥', '🔨'] };
   const SPELL_ICON = { blink: '⚡', heal: '💚', burn: '🔥', haste: '👟', barrier: '🛡', smite: '🔱', teleport: '🌀', cleanse: '💠' };
   const LANE_NAMES = { top: '탑', jungle: '정글', mid: '미드', bot: '바텀', support: '서포터' };
 
@@ -229,6 +229,7 @@
       const heldKey = Object.keys(held)[0];
       if (heldKey) { castKey(heldKey); delete held[heldKey]; return; }
       if (attackMove) { send({ t: 'amove', x: w.x, y: w.y }); clickMarker = { x: w.x, y: w.y, t: performance.now(), atk: true }; attackMove = false; cv.classList.remove('atk'); }
+      else { const u = pickUnit(w.x, w.y); if (u) { send({ t: 'attack', id: u.id }); clickMarker = { x: u.x, y: u.y, t: performance.now(), atk: true }; } }
     } else if (e.button === 1) { dragCam = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y }; camLock = false; }
   });
   let dragCam = null;
@@ -268,7 +269,8 @@
   setInterval(tutTick, 250);
   $('tutSkip').onclick = () => { tut = null; $('tut').classList.add('hidden'); location.href = location.pathname; };
   addEventListener('beforeunload', (e) => { if (inGame && !endShown) { e.preventDefault(); e.returnValue = ''; } });
-  function send(o) { if (tut) { if (o.t === 'ward') tut.f.ward = true; if (o.t === 'recall') tut.f.recall = true; } sock.emit('o', o); }
+  let lastSent = null;
+  function send(o) { lastSent = o; if (tut) { if (o.t === 'ward') tut.f.ward = true; if (o.t === 'recall') tut.f.recall = true; } sock.emit('o', o); }
   function pickUnit(x, y, opts = {}) {
     let best = null, bd = 1e9;
     for (const u of units.values()) {
@@ -920,5 +922,5 @@
   };
   audio.tone = function (f0, f1, d, type, vol) { const now = this.ctx.currentTime; const o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.connect(g); g.connect(this.ctx.destination); o.type = type; o.frequency.setValueAtTime(f0, now); o.frequency.exponentialRampToValueAtTime(f1, now + d); g.gain.setValueAtTime(vol, now); g.gain.exponentialRampToValueAtTime(0.0001, now + d); o.start(now); o.stop(now + d + 0.02); };
   addEventListener('mousedown', () => audio.init(), { once: true });
-  window.__dbg = { get me() { return me; }, units, structures, send, cam, get score() { return score; } };
+  window.__dbg = { get me() { return me; }, units, structures, send, cam, get score() { return score; }, get lastSent() { return lastSent; }, toScreen(x, y) { const dpr = cv.width / innerWidth; return { x: ((x - cam.x) * scale + cv.width / 2) / dpr, y: ((y - cam.y) * scale + cv.height / 2) / dpr }; } };
 })();
