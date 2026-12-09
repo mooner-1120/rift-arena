@@ -159,7 +159,7 @@
   function handleEvent(ev) {
     const t = performance.now();
     switch (ev.e) {
-      case 'dmg': { const u = unitPos(ev.id); if (!u) break; const mine = me && (ev.src === me.id || ev.id === me.id); if (!mine && !(units.get(ev.id) && units.get(ev.id).k === 'h')) break; floaters.push({ x: u.x + (Math.random() - 0.5) * 30, y: u.y - 60, text: ev.v + (ev.c ? '!' : ''), color: ev.id === me?.id ? '#ff5050' : ev.t === 'magic' ? '#b48cff' : ev.t === 'true' ? '#ffffff' : ev.c ? '#ff9b30' : '#ffd890', t, size: ev.c ? 26 : 18 }); if (tut && ev.src === me?.id && units.get(ev.id) && units.get(ev.id).k === 'h') tut.f.hitHero = (tut.f.hitHero || 0) + ev.v; if (ev.src === me?.id) { audio.play('hit'); burst(u.x, u.y - 20, ev.c ? '#ff9b30' : '#fff2c0', ev.c ? 9 : 4, ev.c ? 320 : 180); } break; }
+      case 'dmg': { const u = unitPos(ev.id); if (!u) break; hitFlash.set(ev.id, performance.now()); const mine = me && (ev.src === me.id || ev.id === me.id); if (!mine && !(units.get(ev.id) && units.get(ev.id).k === 'h')) break; floaters.push({ x: u.x + (Math.random() - 0.5) * 30, y: u.y - 60, text: ev.v + (ev.c ? '!' : ''), color: ev.id === me?.id ? '#ff5050' : ev.t === 'magic' ? '#b48cff' : ev.t === 'true' ? '#ffffff' : ev.c ? '#ff9b30' : '#ffd890', t, size: ev.c ? 26 : 18 }); if (tut && ev.src === me?.id && units.get(ev.id) && units.get(ev.id).k === 'h') tut.f.hitHero = (tut.f.hitHero || 0) + ev.v; if (ev.src === me?.id) { audio.play('hit'); burst(u.x, u.y - 20, ev.c ? '#ff9b30' : '#fff2c0', ev.c ? 9 : 4, ev.c ? 320 : 180); } break; }
       case 'heal': { const u = unitPos(ev.id); if (u) floaters.push({ x: u.x, y: u.y - 70, text: '+' + ev.v, color: '#6fe36f', t, size: 16 }); break; }
       case 'gold': floaters.push({ x: ev.x, y: ev.y - 40, text: '+' + ev.v + 'G', color: '#f0c850', t, size: 15 }); audio.play('gold'); break;
       case 'lvl': { const u = unitPos(ev.id); if (u) fx.push({ k: 'lvl', x: u.x, y: u.y, t, d: 900, id: ev.id }); if (me && ev.id === me.id) audio.play('lvl'); break; }
@@ -191,7 +191,7 @@
       case 'respawn': break;
       case 'buff': if (me && ev.id === me.id) announce(ev.b === 'azure' ? '창공의 가호 획득' : '진홍의 가호 획득', ev.b === 'azure' ? '스킬 가속 +20, 마나 재생 증가' : '기본 공격이 불태우고 둔화시킴', true); break;
       case 'cast': audio.play('cast', ev.hero, ev.s); break;
-      case 'atk': break;
+      case 'atk': { const a = unitPos(ev.id), b = unitPos(ev.tx); if (a && b) { const d = Math.hypot(b.x - a.x, b.y - a.y) || 1; lunges.set(ev.id, { t: performance.now(), dx: (b.x - a.x) / d, dy: (b.y - a.y) / d }); } break; }
       case 'fx': if (!ev.c) ev.c = '#ffffff'; fx.push({ ...ev, t, d: ev.k === 'warn' ? ev.d * 1000 : ev.k === 'zoneMark' ? ev.d * 1000 : ev.k === 'blast' ? 650 : ev.k === 'chain' ? 650 : 500 });
         if (ev.k === 'blast' || ev.k === 'boom') burst(ev.x, ev.y, ev.c, 26, ev.r * 2.2); else if (ev.k === 'ring') burst(ev.x, ev.y, ev.c, 16, ev.r * 1.6); else if (ev.k === 'slash') burst(ev.x, ev.y, ev.c, 10, 300);
         else if (ev.k === 'chain' || ev.k === 'smite') { const b = unitPos(ev.id2); if (b) burst(b.x, b.y, ev.k === 'smite' ? '#ffcc33' : ev.c, 12, 300); } else if (ev.k === 'blink') { burst(ev.x, ev.y, ev.c, 10, 200); burst(ev.x2, ev.y2, ev.c, 10, 200); } if (ev.k === 'blast' || ev.k === 'boom') audio.play('boom'); break;
@@ -510,7 +510,17 @@
 
   const MON_STYLE = { sentinel: ['#4aa0ff', '🗿'], brute: ['#e04a3a', '👹'], croaker: ['#6aa040', '🐸'], fangs: ['#9a9aa8', '🐺'], ravens: ['#555566', '🐦'], mites: ['#8a7a5a', '🪲'], drake: ['#ff8030', '🐉'], titan: ['#a040ff', '👾'] };
 
+  const lunges = new Map(), hitFlash = new Map();
   function drawUnit(u, now) {
+    const pn = performance.now(); const L = lunges.get(u.id); let ox = 0, oy = 0;
+    if (L) { const k = (pn - L.t) / 180; if (k >= 1) lunges.delete(u.id); else { const m = Math.sin(k * Math.PI) * (u.k === 'h' ? 14 : 9); ox = L.dx * m; oy = L.dy * m; } }
+    const hf = hitFlash.get(u.id); const fk = hf ? 1 - (pn - hf) / 130 : 0; if (hf && fk <= 0) hitFlash.delete(u.id);
+    if (ox || oy) { ctx.save(); ctx.translate(ox, oy); }
+    drawUnit0(u, now);
+    if (fk > 0 && u.k !== 'w') { const rr = u.k === 'h' ? 40 : u.k === 'j' ? u.e[9] : 30; ctx.globalAlpha = fk * 0.55; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(u.x, u.y - (u.k === 'h' && (u.e[12] & 2) ? 26 : 0), rr, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+    if (ox || oy) ctx.restore();
+  }
+  function drawUnit0(u, now) {
     const e = u.e; const col = TEAMC[u.team]; const enemy = u.team !== myTeam;
     const hover = hoverId === u.id;
     if (u.k === 'm') {

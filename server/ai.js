@@ -301,7 +301,8 @@ function teamPlan(g, team) {
 function laning(g, h, s, lane) {
   // base siege: lane inhibitor down -> push into base structures with the team
   const inhibDown = [...g.units.values()].some(u => u.kind === 'inhib' && u.team !== h.team && u.dead);
-  const fewDef = g.time > 22 * 60 && g.heroes.filter(e => e.team !== h.team && !e.dead).length <= 1 && g.heroes.filter(a => a.team === h.team && !a.dead).length >= 3;
+  const eAlive = g.heroes.filter(e => e.team !== h.team && !e.dead).length, aAlive = g.heroes.filter(a => a.team === h.team && !a.dead).length;
+  const fewDef = g.time > 20 * 60 && aAlive >= 3 && (eAlive <= 1 || aAlive - eAlive >= 2 || (g.time > 32 * 60 && aAlive - eAlive >= 1));
   if ((inhibDown && g.time > 15 * 60) || fewDef) {
     const eb = D.BASE[1 - h.team];
     const grouped = g.heroes.filter(a => a.team === h.team && !a.dead && dist(a, eb) < 3500).length;
